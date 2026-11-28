@@ -24,6 +24,9 @@ const KNOWN_ERRORS = [
   "El mensaje no puede estar vacío",
   "El mensaje no puede superar los 280 caracteres",
   "La publicación no existe",
+  "El muro de este Gran Premio está cerrado para nuevos mensajes",
+  "Los mensajes no pueden tener links",
+  "Gran Premio no válido",
 ];
 
 export function wallError(error: { message?: string }, fallback: string): string {

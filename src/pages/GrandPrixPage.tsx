@@ -33,6 +33,10 @@ import { RaceReplayPlayer } from "@/components/RaceReplayPlayer";
 import { DriverOfTheDay } from "@/components/DriverOfTheDay";
 import { LiveBanner } from "@/components/LiveBanner";
 import { SessionResultsTabs } from "@/components/SessionResultsTabs";
+import { GpWall } from "@/components/GpWall";
+import { wallState } from "@/lib/gp-wall";
+import { useSession } from "@/hooks/useSession";
+import type { GrandPrix } from "@/lib/types";
 
 const route = getRouteApi("/_privado/gp/$round");
 
@@ -288,6 +292,38 @@ function QuickNav({
   );
 }
 
+function GpWallSection({ gp, season }: { gp: GrandPrix; season: number }) {
+  const { session, loading } = useSession();
+  const now = useNow(30_000);
+
+  // El muro se puede escribir desde 5 días antes de la carrera hasta 3 días después.
+  const state = wallState(gp, now);
+  const canPost = state === "open";
+  const closedNote =
+    state === "before"
+      ? "El muro se abre 5 días antes de la carrera. ¡Volvé en esos días!"
+      : "El muro de este Gran Premio ya cerró. Podés leer los mensajes.";
+
+  return (
+    <section id="muro" className="max-w-3xl scroll-mt-6 space-y-3">
+      <h2 className="text-xl font-bold uppercase">Muro del Gran Premio</h2>
+
+      {loading ? (
+        <div className="skeleton h-24" />
+      ) : !session ? (
+        <div className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
+          <Link to="/login" className="font-semibold text-primary hover:underline">
+            Iniciá sesión
+          </Link>{" "}
+          para leer y escribir en el muro de este Gran Premio.
+        </div>
+      ) : (
+        <GpWall season={season} round={gp.round} userId={session.user.id} canPost={canPost} closedNote={closedNote} />
+      )}
+    </section>
+  );
+}
+
 export function GrandPrixPage() {
   const { gp, results, weather } = route.useLoaderData();
   const finished = gp.status === "finalizado";
@@ -367,6 +403,8 @@ export function GrandPrixPage() {
               <SessionResultsTabs gp={gp} />
             </>
           )}
+
+          <GpWallSection gp={gp} season={season} />
         </div>
       </div>
     </>

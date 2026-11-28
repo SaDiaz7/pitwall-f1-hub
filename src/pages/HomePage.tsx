@@ -36,6 +36,7 @@ import { DriverOfTheDaySection } from "@/components/DriverOfTheDaySection";
 import { TopFiveCard } from "@/components/TopFiveCard";
 import { WeekendCard } from "@/components/WeekendCard";
 import { LiveBanner } from "@/components/LiveBanner";
+import { GpWallPreview } from "@/components/GpWallPreview";
 import { NewToF1Card } from "@/components/NewToF1Card";
 import { GuestFeatures } from "@/components/GuestFeatures";
 import { useSession } from "@/hooks/useSession";
@@ -444,6 +445,8 @@ export function HomePage() {
       </div>
       
       {next && <LiveBanner gp={next} className="mt-10" />}
+
+      <GpWallPreview next={next} last={last} className="mt-10" />
 
       <NewToF1Card className="mt-10" />
 

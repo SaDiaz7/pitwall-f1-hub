@@ -7,10 +7,11 @@ import { getInitials } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
+type Mode = "ligas" | "gp";
+
 type WallPost = {
   post_id: string;
-  league_id: string;
-  league_name: string | null;
+  place: string | null;
   user_id: string;
   username: string | null;
   display_name: string | null;
@@ -20,8 +21,16 @@ type WallPost = {
   reactions: number;
 };
 
+type LeaguePostRow = Omit<WallPost, "place"> & { league_id: string; league_name: string | null };
+type GpPostRow = Omit<WallPost, "place"> & { season: number; round: number; label: string | null };
+
 const PAGE = 40;
 const MAX = 100;
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: "ligas", label: "Ligas" },
+  { value: "gp", label: "Grandes Premios" },
+];
 
 const rtf = new Intl.RelativeTimeFormat("es-AR", { numeric: "auto" });
 
@@ -38,6 +47,7 @@ function stagger(index: number): CSSProperties {
 }
 
 export function AdminWalls() {
+  const [mode, setMode] = useState<Mode>("ligas");
   const [posts, setPosts] = useState<WallPost[]>([]);
   const [limit, setLimit] = useState(PAGE);
   const [query, setQuery] = useState("");
@@ -46,42 +56,67 @@ export function AdminWalls() {
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const load = useCallback(async (nextLimit: number, search: string) => {
+  const load = useCallback(async (which: Mode, nextLimit: number, search: string) => {
     setLoading(true);
     setError(null);
 
-    const { data, error: rpcError } = await supabase.rpc("admin_league_posts", {
-      p_limit: nextLimit,
-      p_search: search,
-    });
-
-    if (rpcError) {
-      console.error("Moderación de muros:", rpcError);
-      setError("No pudimos cargar los mensajes. Revisá la consola para ver el detalle.");
-      setLoading(false);
-      return;
+    if (which === "ligas") {
+      const { data, error: rpcError } = await supabase.rpc("admin_league_posts", {
+        p_limit: nextLimit,
+        p_search: search,
+      });
+      if (rpcError) {
+        console.error("Moderación de muros:", rpcError);
+        setError("No pudimos cargar los mensajes. Revisá la consola para ver el detalle.");
+        setLoading(false);
+        return;
+      }
+      const rows = (data ?? []) as unknown as LeaguePostRow[];
+      setPosts(rows.map((row) => ({ ...row, place: row.league_name ?? "Liga borrada" })));
+    } else {
+      const { data, error: rpcError } = await supabase.rpc("admin_gp_posts", {
+        p_limit: nextLimit,
+        p_search: search,
+      });
+      if (rpcError) {
+        console.error("Moderación de muros de GP:", rpcError);
+        setError("No pudimos cargar los mensajes. Revisá la consola para ver el detalle.");
+        setLoading(false);
+        return;
+      }
+      const rows = (data ?? []) as unknown as GpPostRow[];
+      setPosts(rows.map((row) => ({ ...row, place: row.label })));
     }
 
-    setPosts((data ?? []) as unknown as WallPost[]);
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    void load(PAGE, "");
+    void load("ligas", PAGE, "");
   }, [load]);
+
+  const changeMode = (next: Mode) => {
+    if (next === mode) return;
+    setMode(next);
+    setQuery("");
+    setApplied("");
+    setLimit(PAGE);
+    setPosts([]);
+    void load(next, PAGE, "");
+  };
 
   const onSearch = (ev: FormEvent) => {
     ev.preventDefault();
     const clean = query.trim();
     setApplied(clean);
     setLimit(PAGE);
-    void load(PAGE, clean);
+    void load(mode, PAGE, clean);
   };
 
   const onMore = () => {
     const next = Math.min(MAX, limit + PAGE);
     setLimit(next);
-    void load(next, applied);
+    void load(mode, next, applied);
   };
 
   const onDelete = async (post: WallPost) => {
@@ -90,7 +125,10 @@ export function AdminWalls() {
 
     setDeletingId(post.post_id);
     setError(null);
-    const { error: rpcError } = await supabase.rpc("admin_delete_league_post", { p_post_id: post.post_id });
+    const { error: rpcError } =
+      mode === "ligas"
+        ? await supabase.rpc("admin_delete_league_post", { p_post_id: post.post_id })
+        : await supabase.rpc("admin_delete_gp_post", { p_post_id: post.post_id });
     setDeletingId(null);
 
     if (rpcError) {
@@ -102,20 +140,22 @@ export function AdminWalls() {
     setPosts((prev) => prev.filter((item) => item.post_id !== post.post_id));
   };
 
+  const empty = mode === "ligas" ? "Todavía no hay mensajes en ningún muro." : "Todavía no hay mensajes en ningún Gran Premio.";
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold uppercase">Muros de las ligas</h2>
+          <h2 className="text-xl font-bold uppercase">Muros</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Los mensajes más recientes de todas las ligas. Podés buscar por texto, usuario o nombre de liga.
+            Los mensajes más recientes. Podés buscar por texto, usuario o {mode === "ligas" ? "nombre de liga" : "Gran Premio"}.
           </p>
         </div>
         <Button
           type="button"
           variant="outline"
           disabled={loading}
-          onClick={() => void load(limit, applied)}
+          onClick={() => void load(mode, limit, applied)}
           className="transition-transform active:scale-95"
         >
           <RefreshCw className={cn("mr-2 h-4 w-4", loading && "animate-spin")} />
@@ -123,10 +163,29 @@ export function AdminWalls() {
         </Button>
       </div>
 
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de muro">
+        {MODES.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => changeMode(option.value)}
+            aria-pressed={mode === option.value}
+            className={cn(
+              "rounded-full border px-4 py-1.5 text-sm font-semibold transition active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
+              mode === option.value
+                ? "border-primary/60 bg-primary/15 text-primary"
+                : "bg-secondary/40 text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
       <form onSubmit={onSearch} className="flex max-w-md gap-2">
         <Input
           value={query}
-          placeholder="Buscar mensaje, usuario o liga…"
+          placeholder={mode === "ligas" ? "Buscar mensaje, usuario o liga…" : "Buscar mensaje, usuario o GP…"}
           onChange={(ev) => setQuery(ev.target.value)}
         />
         <Button type="submit" variant="outline" className="shrink-0 transition-transform active:scale-95">
@@ -147,7 +206,7 @@ export function AdminWalls() {
 
       {!loading && posts.length === 0 && !error && (
         <p className="text-sm text-muted-foreground">
-          {applied ? "No hay mensajes que coincidan con la búsqueda." : "Todavía no hay mensajes en ningún muro."}
+          {applied ? "No hay mensajes que coincidan con la búsqueda." : empty}
         </p>
       )}
 
@@ -183,7 +242,7 @@ export function AdminWalls() {
                 <div className="mt-auto flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="truncate rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-                      {post.league_name ?? "Liga borrada"}
+                      {post.place ?? "—"}
                     </span>
                     {post.reactions > 0 && (
                       <span className="shrink-0 text-xs text-muted-foreground">{post.reactions} reacc.</span>

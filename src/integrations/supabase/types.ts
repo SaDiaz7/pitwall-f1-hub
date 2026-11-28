@@ -653,6 +653,62 @@ export type Database = {
         }
         Relationships: []
       }
+      gp_post_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gp_post_reactions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "gp_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gp_posts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          round: number
+          season: number
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          round: number
+          season: number
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          round?: number
+          season?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       hl_daily: {
         Row: {
           item_ids: string[]
@@ -1414,11 +1470,28 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_delete_gp_post: { Args: { p_post_id: string }; Returns: boolean }
       admin_delete_league_post: {
         Args: { p_post_id: string }
         Returns: undefined
       }
       admin_get_schedule: { Args: never; Returns: Json }
+      admin_gp_posts: {
+        Args: { p_limit?: number; p_search?: string }
+        Returns: {
+          avatar_url: string
+          body: string
+          created_at: string
+          display_name: string
+          label: string
+          post_id: string
+          reactions: number
+          round: number
+          season: number
+          user_id: string
+          username: string
+        }[]
+      }
       admin_league_posts: {
         Args: { p_limit?: number; p_search?: string }
         Returns: {
@@ -1549,6 +1622,7 @@ export type Database = {
       award_trophies: { Args: { p_season: number }; Returns: number }
       bonus_points: { Args: { answers: Json; results: Json }; Returns: number }
       create_league: { Args: { p_name: string }; Returns: string }
+      delete_gp_post: { Args: { p_post_id: string }; Returns: boolean }
       delete_league_post: { Args: { p_post_id: string }; Returns: boolean }
       dg_cmp: { Args: { a: number; b: number }; Returns: string }
       dg_ensure_today: {
@@ -1692,6 +1766,25 @@ export type Database = {
           display_name: string
           scored_races: number
           total_points: number
+          user_id: string
+          username: string
+        }[]
+      }
+      get_gp_wall: {
+        Args: {
+          p_before?: string
+          p_limit?: number
+          p_round: number
+          p_season: number
+        }
+        Returns: {
+          avatar_url: string
+          body: string
+          can_delete: boolean
+          created_at: string
+          display_name: string
+          post_id: string
+          reactions: Json
           user_id: string
           username: string
         }[]
@@ -1884,6 +1977,10 @@ export type Database = {
       }
       league_min_members: { Args: never; Returns: number }
       leave_league: { Args: { p_league_id: string }; Returns: boolean }
+      post_to_gp: {
+        Args: { p_body: string; p_round: number; p_season: number }
+        Returns: string
+      }
       post_to_league: {
         Args: { p_body: string; p_league_id: string }
         Returns: string
@@ -1935,6 +2032,10 @@ export type Database = {
       sync_race_results: {
         Args: { p_round: number; p_rows: Json; p_season: number }
         Returns: number
+      }
+      toggle_gp_post_reaction: {
+        Args: { p_emoji: string; p_post_id: string }
+        Returns: boolean
       }
       toggle_post_reaction: {
         Args: { p_emoji: string; p_post_id: string }
