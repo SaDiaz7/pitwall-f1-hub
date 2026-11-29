@@ -1942,6 +1942,7 @@ export type Database = {
           status: string
         }[]
       }
+      get_user_album: { Args: { p_user_id: string }; Returns: Json }
       get_wallpaper_uploaders: {
         Args: never
         Returns: {

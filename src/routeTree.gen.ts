@@ -40,6 +40,7 @@ import { Route as PrivadoQuizRouteImport } from './routes/_privado.quiz'
 import { Route as PrivadoRankingRouteImport } from './routes/_privado.ranking'
 import { Route as PrivadoRepetidasRouteImport } from './routes/_privado.repetidas'
 import { Route as InvitacionCodeRouteImport } from './routes/invitacion.$code'
+import { Route as PrivadoAlbumDeIdRouteImport } from './routes/_privado.album-de.$id'
 import { Route as PrivadoGpRoundRouteImport } from './routes/_privado.gp.$round'
 import { Route as PrivadoLigaIdRouteImport } from './routes/_privado.liga.$id'
 import { Route as PrivadoMuroRoundRouteImport } from './routes/_privado.muro.$round'
@@ -200,6 +201,11 @@ const InvitacionCodeRoute = InvitacionCodeRouteImport.update({
   path: '/invitacion/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivadoAlbumDeIdRoute = PrivadoAlbumDeIdRouteImport.update({
+  id: '/album-de/$id',
+  path: '/album-de/$id',
+  getParentRoute: () => PrivadoRoute,
+} as any)
 const PrivadoGpRoundRoute = PrivadoGpRoundRouteImport.update({
   id: '/gp/$round',
   path: '/gp/$round',
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/ranking': typeof PrivadoRankingRoute
   '/repetidas': typeof PrivadoRepetidasRoute
   '/invitacion/$code': typeof InvitacionCodeRoute
+  '/album-de/$id': typeof PrivadoAlbumDeIdRoute
   '/gp/$round': typeof PrivadoGpRoundRoute
   '/liga/$id': typeof PrivadoLigaIdRoute
   '/muro/$round': typeof PrivadoMuroRoundRoute
@@ -294,6 +301,7 @@ export interface FileRoutesByTo {
   '/ranking': typeof PrivadoRankingRoute
   '/repetidas': typeof PrivadoRepetidasRoute
   '/invitacion/$code': typeof InvitacionCodeRoute
+  '/album-de/$id': typeof PrivadoAlbumDeIdRoute
   '/gp/$round': typeof PrivadoGpRoundRoute
   '/liga/$id': typeof PrivadoLigaIdRoute
   '/muro/$round': typeof PrivadoMuroRoundRoute
@@ -333,6 +341,7 @@ export interface FileRoutesById {
   '/_privado/ranking': typeof PrivadoRankingRoute
   '/_privado/repetidas': typeof PrivadoRepetidasRoute
   '/invitacion/$code': typeof InvitacionCodeRoute
+  '/_privado/album-de/$id': typeof PrivadoAlbumDeIdRoute
   '/_privado/gp/$round': typeof PrivadoGpRoundRoute
   '/_privado/liga/$id': typeof PrivadoLigaIdRoute
   '/_privado/muro/$round': typeof PrivadoMuroRoundRoute
@@ -372,6 +381,7 @@ export interface FileRouteTypes {
     | '/ranking'
     | '/repetidas'
     | '/invitacion/$code'
+    | '/album-de/$id'
     | '/gp/$round'
     | '/liga/$id'
     | '/muro/$round'
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/ranking'
     | '/repetidas'
     | '/invitacion/$code'
+    | '/album-de/$id'
     | '/gp/$round'
     | '/liga/$id'
     | '/muro/$round'
@@ -447,6 +458,7 @@ export interface FileRouteTypes {
     | '/_privado/ranking'
     | '/_privado/repetidas'
     | '/invitacion/$code'
+    | '/_privado/album-de/$id'
     | '/_privado/gp/$round'
     | '/_privado/liga/$id'
     | '/_privado/muro/$round'
@@ -685,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvitacionCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_privado/album-de/$id': {
+      id: '/_privado/album-de/$id'
+      path: '/album-de/$id'
+      fullPath: '/album-de/$id'
+      preLoaderRoute: typeof PrivadoAlbumDeIdRouteImport
+      parentRoute: typeof PrivadoRoute
+    }
     '/_privado/gp/$round': {
       id: '/_privado/gp/$round'
       path: '/gp/$round'
@@ -746,6 +765,7 @@ interface PrivadoRouteChildren {
   PrivadoQuizRoute: typeof PrivadoQuizRoute
   PrivadoRankingRoute: typeof PrivadoRankingRoute
   PrivadoRepetidasRoute: typeof PrivadoRepetidasRoute
+  PrivadoAlbumDeIdRoute: typeof PrivadoAlbumDeIdRoute
   PrivadoGpRoundRoute: typeof PrivadoGpRoundRoute
   PrivadoLigaIdRoute: typeof PrivadoLigaIdRoute
   PrivadoMuroRoundRoute: typeof PrivadoMuroRoundRoute
@@ -776,6 +796,7 @@ const PrivadoRouteChildren: PrivadoRouteChildren = {
   PrivadoQuizRoute: PrivadoQuizRoute,
   PrivadoRankingRoute: PrivadoRankingRoute,
   PrivadoRepetidasRoute: PrivadoRepetidasRoute,
+  PrivadoAlbumDeIdRoute: PrivadoAlbumDeIdRoute,
   PrivadoGpRoundRoute: PrivadoGpRoundRoute,
   PrivadoLigaIdRoute: PrivadoLigaIdRoute,
   PrivadoMuroRoundRoute: PrivadoMuroRoundRoute,

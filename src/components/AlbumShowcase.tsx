@@ -87,6 +87,15 @@ export function AlbumShowcase({ userId, isSelf }: { userId: string; isSelf: bool
             </Link>
           </div>
         )}
+        {!isSelf && summary.owned_count > 0 && (
+          <Link
+            to="/album-de/$id"
+            params={{ id: userId }}
+            className="text-sm font-semibold text-primary hover:underline"
+          >
+            Ver álbum completo →
+          </Link>
+        )}
       </div>
 
       <div className="mt-3 flex items-baseline justify-between gap-3">
