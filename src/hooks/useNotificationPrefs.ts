@@ -11,7 +11,9 @@ export type PrefKey =
   | "daily_game"
   | "dotd_open"
   | "free_pack"
-  | "trade_offer";
+  | "trade_offer"
+  | "gp_wall_open"
+  | "gp_wall_message";
 
 export type Prefs = Record<PrefKey, boolean>;
 
@@ -25,6 +27,8 @@ const DEFAULT_PREFS: Prefs = {
   dotd_open: true,
   free_pack: true,
   trade_offer: true,
+  gp_wall_open: true,
+  gp_wall_message: true,
 };
 
 export function useNotificationPrefs() {
@@ -65,6 +69,8 @@ export function useNotificationPrefs() {
           dotd_open: data.dotd_open,
           free_pack: data.free_pack,
           trade_offer: data.trade_offer,
+          gp_wall_open: data.gp_wall_open,
+          gp_wall_message: data.gp_wall_message,
         });
       }
       setLoading(false);

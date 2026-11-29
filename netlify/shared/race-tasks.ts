@@ -46,6 +46,7 @@ export interface TaskSummary {
   dotdOpenQueued: number;
   dailyGameQueued: number;
   freePackQueued: number;
+  gpWallOpenQueued: number;
   errors: string[];
 }
 
@@ -240,6 +241,14 @@ async function queueFreePack(supabase: AdminClient): Promise<number> {
   return typeof data === "number" ? data : 0;
 }
 
+// 8. Aviso de "se abrió el muro del Gran Premio" (la lógica de horario vive en la base de datos).
+async function queueGpWallOpen(supabase: AdminClient): Promise<number> {
+  const { data, error } = await supabase.rpc("queue_gp_wall_open_notifications");
+  if (error) throw new Error(`No se pudo preparar el aviso del muro del Gran Premio: ${error.message}`);
+  return typeof data === "number" ? data : 0;
+}
+
+
 export async function runRaceTasks(options: { forceSync: boolean }): Promise<TaskSummary> {
   const supabase = adminClient();
   const summary: TaskSummary = {
@@ -250,6 +259,7 @@ export async function runRaceTasks(options: { forceSync: boolean }): Promise<Tas
     dailyGameQueued: 0,
     dotdOpenQueued: 0,
     freePackQueued: 0,
+    gpWallOpenQueued: 0,
     errors: [],
   };
 
@@ -295,5 +305,8 @@ export async function runRaceTasks(options: { forceSync: boolean }): Promise<Tas
     summary.freePackQueued = await queueFreePack(supabase);
   });
 
+  await attempt("aviso del muro del Gran Premio", async () => {
+    summary.gpWallOpenQueued = await queueGpWallOpen(supabase);
+  });
   return summary;
 }

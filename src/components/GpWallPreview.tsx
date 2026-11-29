@@ -32,9 +32,8 @@ export function GpWallPreview({
 
   const wallLink = (
     <Link
-      to="/gp/$round"
+      to="/muro/$round"
       params={{ round: String(gp.round) }}
-      hash="muro"
       className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-primary px-3 py-1.5 text-sm font-bold text-primary-foreground transition-transform hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
     >
       {posts.length === 0 ? "Escribir en el muro" : "Ir al muro →"}

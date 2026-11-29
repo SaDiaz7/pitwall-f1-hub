@@ -29,7 +29,7 @@ const OPTIONS: Option[] = [
   {
     key: "daily_game",
     title: "Juego diario",
-    text: "Un aviso al mediodía si todavía no jugaste el circuito del día.",
+    text: "Un aviso al mediodía si todavía no jugaste el juego del día.",
   },
   {
     key: "dotd_open",
@@ -45,6 +45,16 @@ const OPTIONS: Option[] = [
     key: "trade_offer",
     title: "Intercambios de cartas",
     text: "Cuando un amigo te propone un intercambio y cuando responde a tu oferta.",
+  },
+  {
+    key: "gp_wall_open",
+    title: "Muro del Gran Premio",
+    text: "Un aviso cuando se abre el muro de cada Gran Premio (5 días antes de la carrera).",
+  },
+  {
+    key: "gp_wall_message",
+    title: "Mensajes en el muro",
+    text: "Cuando otros comentan en un muro donde ya participaste (como máximo un aviso cada 10 minutos).",
   },
 ];
 

@@ -42,6 +42,7 @@ import { Route as PrivadoRepetidasRouteImport } from './routes/_privado.repetida
 import { Route as InvitacionCodeRouteImport } from './routes/invitacion.$code'
 import { Route as PrivadoGpRoundRouteImport } from './routes/_privado.gp.$round'
 import { Route as PrivadoLigaIdRouteImport } from './routes/_privado.liga.$id'
+import { Route as PrivadoMuroRoundRouteImport } from './routes/_privado.muro.$round'
 import { Route as PrivadoPilotoIdRouteImport } from './routes/_privado.piloto.$id'
 import { Route as PrivadoUsuarioIdRouteImport } from './routes/_privado.usuario.$id'
 
@@ -209,6 +210,11 @@ const PrivadoLigaIdRoute = PrivadoLigaIdRouteImport.update({
   path: '/liga/$id',
   getParentRoute: () => PrivadoRoute,
 } as any)
+const PrivadoMuroRoundRoute = PrivadoMuroRoundRouteImport.update({
+  id: '/muro/$round',
+  path: '/muro/$round',
+  getParentRoute: () => PrivadoRoute,
+} as any)
 const PrivadoPilotoIdRoute = PrivadoPilotoIdRouteImport.update({
   id: '/piloto/$id',
   path: '/piloto/$id',
@@ -253,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/invitacion/$code': typeof InvitacionCodeRoute
   '/gp/$round': typeof PrivadoGpRoundRoute
   '/liga/$id': typeof PrivadoLigaIdRoute
+  '/muro/$round': typeof PrivadoMuroRoundRoute
   '/piloto/$id': typeof PrivadoPilotoIdRoute
   '/usuario/$id': typeof PrivadoUsuarioIdRoute
 }
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/invitacion/$code': typeof InvitacionCodeRoute
   '/gp/$round': typeof PrivadoGpRoundRoute
   '/liga/$id': typeof PrivadoLigaIdRoute
+  '/muro/$round': typeof PrivadoMuroRoundRoute
   '/piloto/$id': typeof PrivadoPilotoIdRoute
   '/usuario/$id': typeof PrivadoUsuarioIdRoute
 }
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   '/invitacion/$code': typeof InvitacionCodeRoute
   '/_privado/gp/$round': typeof PrivadoGpRoundRoute
   '/_privado/liga/$id': typeof PrivadoLigaIdRoute
+  '/_privado/muro/$round': typeof PrivadoMuroRoundRoute
   '/_privado/piloto/$id': typeof PrivadoPilotoIdRoute
   '/_privado/usuario/$id': typeof PrivadoUsuarioIdRoute
 }
@@ -365,6 +374,7 @@ export interface FileRouteTypes {
     | '/invitacion/$code'
     | '/gp/$round'
     | '/liga/$id'
+    | '/muro/$round'
     | '/piloto/$id'
     | '/usuario/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/invitacion/$code'
     | '/gp/$round'
     | '/liga/$id'
+    | '/muro/$round'
     | '/piloto/$id'
     | '/usuario/$id'
   id:
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/invitacion/$code'
     | '/_privado/gp/$round'
     | '/_privado/liga/$id'
+    | '/_privado/muro/$round'
     | '/_privado/piloto/$id'
     | '/_privado/usuario/$id'
   fileRoutesById: FileRoutesById
@@ -687,6 +699,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoLigaIdRouteImport
       parentRoute: typeof PrivadoRoute
     }
+    '/_privado/muro/$round': {
+      id: '/_privado/muro/$round'
+      path: '/muro/$round'
+      fullPath: '/muro/$round'
+      preLoaderRoute: typeof PrivadoMuroRoundRouteImport
+      parentRoute: typeof PrivadoRoute
+    }
     '/_privado/piloto/$id': {
       id: '/_privado/piloto/$id'
       path: '/piloto/$id'
@@ -729,6 +748,7 @@ interface PrivadoRouteChildren {
   PrivadoRepetidasRoute: typeof PrivadoRepetidasRoute
   PrivadoGpRoundRoute: typeof PrivadoGpRoundRoute
   PrivadoLigaIdRoute: typeof PrivadoLigaIdRoute
+  PrivadoMuroRoundRoute: typeof PrivadoMuroRoundRoute
   PrivadoPilotoIdRoute: typeof PrivadoPilotoIdRoute
   PrivadoUsuarioIdRoute: typeof PrivadoUsuarioIdRoute
 }
@@ -758,6 +778,7 @@ const PrivadoRouteChildren: PrivadoRouteChildren = {
   PrivadoRepetidasRoute: PrivadoRepetidasRoute,
   PrivadoGpRoundRoute: PrivadoGpRoundRoute,
   PrivadoLigaIdRoute: PrivadoLigaIdRoute,
+  PrivadoMuroRoundRoute: PrivadoMuroRoundRoute,
   PrivadoPilotoIdRoute: PrivadoPilotoIdRoute,
   PrivadoUsuarioIdRoute: PrivadoUsuarioIdRoute,
 }

@@ -206,6 +206,28 @@ function buildMessage(type: string, rows: OutboxRow[]): Message | null {
       };
     }
 
+    case "gp_wall_open": {
+      const race = text(payload["race"], "Gran Premio");
+      const round = Number(payload["round"]);
+      return {
+        title: `Se abrió el muro del ${race}`,
+        body: "Comentá la previa con otros fans. Queda abierto hasta 3 días después de la carrera.",
+        url: Number.isInteger(round) && round > 0 ? `/muro/${round}` : "/inicio",
+        tag: `gp-wall-open-${String(payload["season"])}-${String(payload["round"])}`,
+      };
+    }
+
+    case "gp_wall_message": {
+      const race = text(payload["race"], "Gran Premio");
+      const round = Number(payload["round"]);
+      return {
+        title: `Nuevo mensaje en el muro del ${race}`,
+        body: `${text(payload["author"], "Alguien")}: ${text(payload["snippet"], "…")}`,
+        url: Number.isInteger(round) && round > 0 ? `/muro/${round}` : "/inicio",
+        tag: `gp-wall-${String(payload["season"])}-${String(payload["round"])}`,
+      };
+    }
+
     case "test":
       return {
         title: "Notificación de prueba",

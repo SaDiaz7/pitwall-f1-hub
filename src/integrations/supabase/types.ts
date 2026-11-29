@@ -974,6 +974,8 @@ export type Database = {
           driver_result: boolean
           free_pack: boolean
           friend_request: boolean
+          gp_wall_message: boolean
+          gp_wall_open: boolean
           new_wallpaper: boolean
           points_scored: boolean
           prediction_reminder: boolean
@@ -987,6 +989,8 @@ export type Database = {
           driver_result?: boolean
           free_pack?: boolean
           friend_request?: boolean
+          gp_wall_message?: boolean
+          gp_wall_open?: boolean
           new_wallpaper?: boolean
           points_scored?: boolean
           prediction_reminder?: boolean
@@ -1000,6 +1004,8 @@ export type Database = {
           driver_result?: boolean
           free_pack?: boolean
           friend_request?: boolean
+          gp_wall_message?: boolean
+          gp_wall_open?: boolean
           new_wallpaper?: boolean
           points_scored?: boolean
           prediction_reminder?: boolean
@@ -1988,6 +1994,7 @@ export type Database = {
       queue_daily_game_reminders: { Args: never; Returns: number }
       queue_dotd_open_notifications: { Args: never; Returns: number }
       queue_free_pack_reminders: { Args: never; Returns: number }
+      queue_gp_wall_open_notifications: { Args: never; Returns: number }
       queue_prediction_reminders: { Args: never; Returns: number }
       remove_friend: { Args: { p_user_id: string }; Returns: boolean }
       respond_friend_request: {

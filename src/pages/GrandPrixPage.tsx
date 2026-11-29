@@ -12,6 +12,7 @@ import {
   Crown,
   Droplets,
   MapPin,
+ MessageCircle,
   Play,
   Sun,
   Wind,
@@ -33,10 +34,7 @@ import { RaceReplayPlayer } from "@/components/RaceReplayPlayer";
 import { DriverOfTheDay } from "@/components/DriverOfTheDay";
 import { LiveBanner } from "@/components/LiveBanner";
 import { SessionResultsTabs } from "@/components/SessionResultsTabs";
-import { GpWall } from "@/components/GpWall";
-import { wallState } from "@/lib/gp-wall";
-import { useSession } from "@/hooks/useSession";
-import type { GrandPrix } from "@/lib/types";
+import { GpWallPreview } from "@/components/GpWallPreview";
 
 const route = getRouteApi("/_privado/gp/$round");
 
@@ -292,37 +290,7 @@ function QuickNav({
   );
 }
 
-function GpWallSection({ gp, season }: { gp: GrandPrix; season: number }) {
-  const { session, loading } = useSession();
-  const now = useNow(30_000);
 
-  // El muro se puede escribir desde 5 días antes de la carrera hasta 3 días después.
-  const state = wallState(gp, now);
-  const canPost = state === "open";
-  const closedNote =
-    state === "before"
-      ? "El muro se abre 5 días antes de la carrera. ¡Volvé en esos días!"
-      : "El muro de este Gran Premio ya cerró. Podés leer los mensajes.";
-
-  return (
-    <section id="muro" className="max-w-3xl scroll-mt-6 space-y-3">
-      <h2 className="text-xl font-bold uppercase">Muro del Gran Premio</h2>
-
-      {loading ? (
-        <div className="skeleton h-24" />
-      ) : !session ? (
-        <div className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
-          <Link to="/login" className="font-semibold text-primary hover:underline">
-            Iniciá sesión
-          </Link>{" "}
-          para leer y escribir en el muro de este Gran Premio.
-        </div>
-      ) : (
-        <GpWall season={season} round={gp.round} userId={session.user.id} canPost={canPost} closedNote={closedNote} />
-      )}
-    </section>
-  );
-}
 
 export function GrandPrixPage() {
   const { gp, results, weather } = route.useLoaderData();
@@ -352,11 +320,18 @@ export function GrandPrixPage() {
           Ronda {gp.round} ·{" "}
           {formatDate(gp.date, { day: "numeric", month: "long", year: "numeric" })}
         </span>
+        <Link to="/muro/$round" params={{ round: String(gp.round) }} className={CHIP_CLASS}>
+          <MessageCircle className="h-4 w-4 text-primary" />
+          Muro del GP
+        </Link>
       </div>
 
       {!finished && <LiveBanner gp={gp} className="mb-6" />}
       {dotdOpen && <QuickNav season={season} round={gp.round} results={results} showReplay={finished} />}
 
+      <GpWallPreview next={gp} last={undefined} className="mb-6" />
+
+      
       <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
         {/* Circuito: a la izquierda en computadora; al final en celular */}
         <aside id="circuito" className="order-last scroll-mt-6 space-y-6 lg:sticky lg:top-6 lg:order-none">
@@ -404,7 +379,6 @@ export function GrandPrixPage() {
             </>
           )}
 
-          <GpWallSection gp={gp} season={season} />
         </div>
       </div>
     </>
