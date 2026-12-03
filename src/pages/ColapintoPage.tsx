@@ -11,6 +11,7 @@ import { DriverSeasonResults } from "@/components/DriverSeasonResults";
 import { PageHeader } from "@/components/PageHeader";
 import { TeamStripe } from "@/components/TeamStripe";
 import { TeammateDuel } from "@/components/TeammateDuel";
+import { PageSplash } from "@/components/PageSplash";
 import { useDriverPhotos } from "@/hooks/useDriverPhotos";
 import { useSession } from "@/hooks/useSession";
 import { getTeamColor } from "@/lib/team-colors";
@@ -133,6 +134,7 @@ export function ColapintoPage() {
 
   return (
     <>
+      <PageSplash variant="colapinto" />
       <PageHeader
         title="Zona Colapinto"
         subtitle="Todo sobre Franco: resultados, próxima carrera, noticias y fondos."

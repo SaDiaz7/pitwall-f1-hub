@@ -43,6 +43,8 @@ import { useSession } from "@/hooks/useSession";
 import { FreePackCard } from "@/components/FreePackCard";
 import { CollectionsTeaser } from "@/components/CollectionsTeaser";
 import { TodayStrip } from "@/components/TodayStrip";
+import { PageSplash } from "@/components/PageSplash";
+import { InstallInvite } from "@/components/InstallInvite";
 
 const route = getRouteApi("/_privado/inicio");
 
@@ -313,6 +315,7 @@ export function HomePage() {
 
   return (
     <>
+      <PageSplash />
       <PageHeader title="Inicio" subtitle="Tu resumen de la temporada." />
 
       <div
@@ -431,6 +434,8 @@ export function HomePage() {
 
         {dotdGp && <DriverOfTheDaySection gp={dotdGp} results={dotdResults} drivers={drivers} dotd={dotd} />}
       </div>
+
+      {session && <InstallInvite className="mt-10" />}
 
       {session && (
         <TodayStrip

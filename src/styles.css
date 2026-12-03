@@ -506,3 +506,53 @@
     transform: none;
   }
 }
+
+
+
+/* ---- Pantalla de carga (Inicio y Zona Colapinto) ---- */
+@keyframes splash-out {
+  0%, 80% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes splash-bar {
+  from { opacity: 0; transform: skewX(-15deg) scaleY(0); }
+  to { opacity: 1; transform: skewX(-15deg) scaleY(1); }
+}
+
+@keyframes splash-stripe {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes splash-pop {
+  0% { opacity: 0; transform: scale(0.8); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.splash {
+  animation: splash-out 1.6s ease-in-out both;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.splash-bar {
+  transform-origin: bottom;
+  animation: splash-bar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.splash-stripe {
+  transform-origin: left;
+  animation: splash-stripe 0.7s ease-out 0.45s both;
+}
+
+.splash-pop {
+  animation: splash-pop 0.6s ease-out 0.1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { ImagePlus } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -35,6 +35,8 @@ import { ProfileHeader } from "@/components/ProfileHeader";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+
+const route = getRouteApi("/_privado/ajustes");
 
 type Status = { type: "ok" | "error"; text: string } | null;
 
@@ -239,11 +241,12 @@ function AccountPanel() {
 
 export function SettingsPage() {
   const isAdmin = useIsAdmin();
+  const { tab } = route.useSearch();
 
   return (
     <>
       <PageHeader title="Ajustes" subtitle="Configurá tu cuenta." />
-      <Tabs defaultValue="perfil">
+      <Tabs defaultValue={tab ?? "perfil"}>
         <TabsList className="mb-4 max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="perfil">Perfil</TabsTrigger>
           <TabsTrigger value="cuenta">Cuenta</TabsTrigger>
