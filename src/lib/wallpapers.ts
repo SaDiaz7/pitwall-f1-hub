@@ -58,7 +58,8 @@ export async function readImageSize(file: File): Promise<{ width: number; height
   return size;
 }
 
-// Achica una imagen (sin agrandarla nunca) y la pasa a WebP.
+// Achica una imagen (sin agrandarla nunca) y la pasa a WebP. Si el navegador no sabe guardar WebP
+// (Safari / iPhone), usa JPEG. El nombre de la función se mantiene para no tocar el resto del código.
 async function resizeToWebp(source: Blob, options: ResizeOptions): Promise<Blob> {
   const bitmap = await createImageBitmap(source);
   const scale = Math.min(1, options.width / bitmap.width, options.height / bitmap.height);
@@ -75,12 +76,18 @@ async function resizeToWebp(source: Blob, options: ResizeOptions): Promise<Blob>
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
 
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", options.quality));
-  // Algunos navegadores no saben guardar WebP y devuelven PNG, que pesa mucho más: en ese caso se descarta.
-  if (!blob || blob.type !== "image/webp") {
-    throw new Error("Este navegador no puede generar imágenes WebP.");
+  const toBlob = (type: string) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, options.quality));
+
+  const webp = await toBlob("image/webp");
+  if (webp && webp.type === "image/webp") return webp;
+
+  // Safari devuelve PNG (muy pesado) cuando no sabe guardar WebP: en ese caso usamos JPEG.
+  const jpeg = await toBlob("image/jpeg");
+  if (!jpeg || jpeg.type !== "image/jpeg") {
+    throw new Error("Este navegador no puede generar la miniatura.");
   }
-  return blob;
+  return jpeg;
 }
 
 export function getWallpaperUrls(id: string) {
@@ -142,8 +149,8 @@ export async function uploadWallpaper(file: File, meta: WallpaperMeta): Promise<
 
   const uploads: { path: string; blob: Blob; contentType: string }[] = [
     { path: `${id}/full`, blob: file, contentType: file.type },
-    { path: `${id}/preview`, blob: preview, contentType: "image/webp" },
-    { path: `${id}/thumb`, blob: thumb, contentType: "image/webp" },
+    { path: `${id}/preview`, blob: preview, contentType: preview.type },
+    { path: `${id}/thumb`, blob: thumb, contentType: thumb.type },
   ];
   const paths = uploads.map((item) => item.path);
 
@@ -281,7 +288,7 @@ export async function optimizeWallpaperImages(id: string): Promise<OptimizeResul
       const blob = await resizeToWebp(original, item.options);
       await bucket.remove([item.path]);
       const { error } = await bucket.upload(item.path, blob, {
-        contentType: "image/webp",
+        contentType: blob.type,
         cacheControl: CACHE_ONE_YEAR,
       });
       if (error) throw error;

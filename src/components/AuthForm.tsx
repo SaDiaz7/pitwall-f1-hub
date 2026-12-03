@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,12 +7,15 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { COUNTRY_OPTIONS, guessCountry } from "@/lib/countries";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Mode = "login" | "registro";
 type Errors = Partial<
-  Record<"email" | "password" | "confirm" | "terms" | "username" | "displayName" | "country", string>
+  Record<
+    "email" | "password" | "confirm" | "terms" | "privacy" | "username" | "displayName" | "country",
+    string
+  >
 >;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,6 +28,7 @@ export function validateAuth(
     password: string;
     confirm: string;
     terms?: boolean;
+    privacy?: boolean;
     username?: string;
     displayName?: string;
     country?: string;
@@ -36,7 +40,8 @@ export function validateAuth(
   if (!v.password) e.password = "Ingresá tu contraseña.";
   else if (mode === "registro" && v.password.length < 8) e.password = "La contraseña debe tener al menos 8 caracteres.";
   if (mode === "registro" && v.confirm !== v.password) e.confirm = "Las contraseñas no coinciden.";
-  if (mode === "registro" && v.terms === false) e.terms = "Tenés que aceptar los términos y la política de privacidad.";
+  if (mode === "registro" && v.terms === false) e.terms = "Tenés que aceptar los términos de uso.";
+  if (mode === "registro" && v.privacy === false) e.privacy = "Tenés que aceptar la política de privacidad.";
 
   if (mode === "registro" && v.username !== undefined) {
     const username = v.username.trim();
@@ -60,7 +65,8 @@ export function validateAuth(
 function translateError(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("invalid login credentials")) return "Email o contraseña incorrectos.";
-  if (m.includes("email not confirmed")) return "Todavía no confirmaste tu email. Revisá tu bandeja de entrada.";
+  if (m.includes("email not confirmed"))
+    return "Todavía no confirmaste tu email. Revisá tu bandeja de entrada (y la carpeta de spam).";
   if (m.includes("already registered")) return "Ya existe una cuenta con ese email.";
   if (m.includes("rate limit")) return "Hiciste demasiados intentos. Esperá un rato y probá de nuevo.";
   if (m.includes("database error saving new user")) return "No pudimos crear la cuenta. Probá con otro nombre de usuario.";
@@ -90,6 +96,42 @@ export function GoogleIcon() {
   );
 }
 
+// Casilla de aceptación con la estética de la página (sin el fondo blanco del checkbox nativo).
+function ConsentCheckbox({
+  checked,
+  onChange,
+  error,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  error?: string | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-muted-foreground">
+        <span className="relative mt-0.5 flex h-4 w-4 shrink-0">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(e) => onChange(e.target.checked)}
+            aria-invalid={!!error}
+            className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-input bg-transparent transition-colors checked:border-primary checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive motion-reduce:transition-none"
+          />
+          <Check
+            aria-hidden="true"
+            strokeWidth={3}
+            className="pointer-events-none absolute inset-0 m-auto h-3 w-3 text-primary-foreground opacity-0 peer-checked:opacity-100"
+          />
+        </span>
+        <span>{children}</span>
+      </label>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const [values, setValues] = useState({
     email: "",
@@ -99,7 +141,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
     displayName: "",
     country: "",
   });
-  const [accepted, setAccepted] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -119,7 +162,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setServerError(null);
     setInfo(null);
 
-    const e = validateAuth(mode, { ...values, terms: accepted });
+    const e = validateAuth(mode, { ...values, terms: acceptedTerms, privacy: acceptedPrivacy });
     setErrors(e);
     if (Object.keys(e).length > 0) return;
 
@@ -175,7 +218,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
           await navigate({ to: "/inicio" });
         } else {
           // Confirmación de email activada: hay que validar el correo.
-          setInfo("Te enviamos un email para confirmar tu cuenta. Revisá tu bandeja de entrada.");
+          setInfo(
+            "Te enviamos un email para confirmar tu cuenta. Revisá tu bandeja de entrada (y la carpeta de spam).",
+          );
         }
       }
     } finally {
@@ -323,27 +368,21 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {!isLogin && field("confirm", "Repetir contraseña", "password", "new-password")}
 
           {!isLogin && (
-            <div className="space-y-1.5">
-              <label className="flex items-start gap-2 text-sm text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={accepted}
-                  onChange={(e) => setAccepted(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-primary"
-                />
-                <span>
-                  Acepto los{" "}
-                  <Link to="/terminos" target="_blank" className="font-semibold text-primary hover:underline">
-                    términos
-                  </Link>{" "}
-                  y la{" "}
-                  <Link to="/privacidad" target="_blank" className="font-semibold text-primary hover:underline">
-                    política de privacidad
-                  </Link>
-                  .
-                </span>
-              </label>
-              {errors.terms && <p className="text-sm text-destructive">{errors.terms}</p>}
+            <div className="space-y-3">
+              <ConsentCheckbox checked={acceptedTerms} onChange={setAcceptedTerms} error={errors.terms}>
+                He leído y acepto los{" "}
+                <Link to="/terminos" target="_blank" className="font-semibold text-primary hover:underline">
+                  Términos de uso
+                </Link>
+                .
+              </ConsentCheckbox>
+              <ConsentCheckbox checked={acceptedPrivacy} onChange={setAcceptedPrivacy} error={errors.privacy}>
+                He leído y acepto la{" "}
+                <Link to="/privacidad" target="_blank" className="font-semibold text-primary hover:underline">
+                  Política de Privacidad
+                </Link>
+                .
+              </ConsentCheckbox>
             </div>
           )}
 
