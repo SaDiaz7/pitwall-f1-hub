@@ -56,6 +56,11 @@ const OPTIONS: Option[] = [
     title: "Mensajes en el muro",
     text: "Cuando otros comentan en un muro donde ya participaste (como máximo un aviso cada 10 minutos).",
   },
+  {
+    key: "game_challenge",
+    title: "Retos de amigos",
+    text: "Cuando un amigo te reta a ganarle en el juego del día.",
+  },
 ];
 
 type Message = { type: "ok" | "error"; text: string } | null;

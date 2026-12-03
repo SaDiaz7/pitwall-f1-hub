@@ -228,6 +228,18 @@ function buildMessage(type: string, rows: OutboxRow[]): Message | null {
       };
     }
 
+    case "game_challenge": {
+      const from = text(payload["from_name"], "Un amigo");
+      const game = text(payload["game"], "circuit");
+      const label = game === "hl" ? "¿Más o menos?" : game === "dg" ? "Adiviná el piloto" : "Adiviná el circuito";
+      return {
+        title: `${from} te retó`,
+        body: `Te desafió a ganarle en el juego de hoy: ${label}. ¿Aceptás?`,
+        url: "/juego",
+        tag: `challenge-${first.id}`,
+      };
+    }
+
     case "test":
       return {
         title: "Notificación de prueba",

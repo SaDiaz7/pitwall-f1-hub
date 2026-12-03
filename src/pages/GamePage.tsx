@@ -12,6 +12,7 @@ import { WeekStrip } from "@/components/WeekStrip";
 import { useSession } from "@/hooks/useSession";
 import { useTodayGame } from "@/hooks/useTodayGame";
 import { GAME_LABELS } from "@/lib/games";
+import { ChallengesPanel } from "@/components/ChallengesPanel";
 
 const SUBTITLES: Record<string, string> = {
   circuit: "Hoy toca adivinar el circuito. ¿Lo reconocés por su trazado?",
@@ -99,6 +100,8 @@ export function GamePage() {
           ) : (
             <p className="text-sm text-muted-foreground">Hoy no hay juego diario. ¡Volvé mañana!</p>
           )}
+
+          {session && <ChallengesPanel refreshKey={version} canChallenge={Boolean(today)} />}
 
           <GameLeaderboard refreshKey={version} />
         </div>

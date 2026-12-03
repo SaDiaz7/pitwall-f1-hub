@@ -13,7 +13,8 @@ export type PrefKey =
   | "free_pack"
   | "trade_offer"
   | "gp_wall_open"
-  | "gp_wall_message";
+  | "gp_wall_message"
+  | "game_challenge";
 
 export type Prefs = Record<PrefKey, boolean>;
 
@@ -29,6 +30,7 @@ const DEFAULT_PREFS: Prefs = {
   trade_offer: true,
   gp_wall_open: true,
   gp_wall_message: true,
+  game_challenge: true,
 };
 
 export function useNotificationPrefs() {
@@ -71,6 +73,7 @@ export function useNotificationPrefs() {
           trade_offer: data.trade_offer,
           gp_wall_open: data.gp_wall_open,
           gp_wall_message: data.gp_wall_message,
+          game_challenge: data.game_challenge,
         });
       }
       setLoading(false);

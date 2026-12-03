@@ -1,3 +1,6 @@
+Need to install the following packages:
+supabase@3.5.0
+Ok to proceed? (y) 
 export type Json =
   | string
   | number
@@ -43,6 +46,7 @@ export type Database = {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
@@ -62,9 +66,10 @@ export type Database = {
           rarity: string
           ref_id: string
           season: number | null
-          stats: Json
+          stats: NonNullable<Json>
           subtitle: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -75,7 +80,7 @@ export type Database = {
           rarity: string
           ref_id: string
           season?: number | null
-          stats?: Json
+          stats?: NonNullable<Json>
           subtitle?: string | null
         }
         Update: {
@@ -88,28 +93,29 @@ export type Database = {
           rarity?: string
           ref_id?: string
           season?: number | null
-          stats?: Json
+          stats?: NonNullable<Json>
           subtitle?: string | null
         }
         Relationships: []
       }
       album_collection_claims: {
         Row: {
-          cards: Json
+          cards: NonNullable<Json>
           claimed_at: string
           collection_id: string
           outcome: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          cards: Json
+          cards: NonNullable<Json>
           claimed_at?: string
           collection_id: string
           outcome: string
           user_id: string
         }
         Update: {
-          cards?: Json
+          cards?: NonNullable<Json>
           claimed_at?: string
           collection_id?: string
           outcome?: string
@@ -136,6 +142,7 @@ export type Database = {
           position: number
           reward_outcome: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           card_ids: string[]
@@ -160,15 +167,16 @@ export type Database = {
       }
       album_pack_claims: {
         Row: {
-          cards: Json
+          cards: NonNullable<Json>
           claim_date: string
           created_at: string
           outcome: string
           source: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          cards: Json
+          cards: NonNullable<Json>
           claim_date: string
           created_at?: string
           outcome: string
@@ -176,7 +184,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          cards?: Json
+          cards?: NonNullable<Json>
           claim_date?: string
           created_at?: string
           outcome?: string
@@ -196,6 +204,7 @@ export type Database = {
           w_mythic: number
           w_rare: number
         }
+        ComputedFields: never
         Insert: {
           cards: number
           guaranteed_rare?: boolean
@@ -224,6 +233,7 @@ export type Database = {
           to_rarity: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           from_rarity: string
           to_rarity: string
@@ -243,6 +253,7 @@ export type Database = {
           recycle_cost: number
           streak_bonus_days: number
         }
+        ComputedFields: never
         Insert: {
           foil_chance?: number
           id?: boolean
@@ -271,6 +282,7 @@ export type Database = {
           status: string
           to_user: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -322,6 +334,7 @@ export type Database = {
           quantity: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           first_obtained_at?: string
@@ -356,6 +369,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           marked?: boolean
           marked_at?: string | null
@@ -385,6 +399,7 @@ export type Database = {
           id: string
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           circuit_id: string
           created_at?: string
@@ -409,6 +424,7 @@ export type Database = {
           item_id: string
           play_date: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           item_id: string
@@ -439,6 +455,7 @@ export type Database = {
           solved: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           finished?: boolean
@@ -468,6 +485,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_id: string
@@ -492,6 +510,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           constructor_id: string
           created_at?: string
@@ -510,6 +529,7 @@ export type Database = {
           driver_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_id: string
@@ -530,6 +550,7 @@ export type Database = {
           responded_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           addressee_id: string
           created_at?: string
@@ -543,6 +564,34 @@ export type Database = {
           requester_id?: string
           responded_at?: string | null
           status?: string
+        }
+        Relationships: []
+      }
+      game_challenges: {
+        Row: {
+          created_at: string
+          from_user: string
+          game: string
+          id: string
+          play_date: string
+          to_user: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_user: string
+          game: string
+          id?: string
+          play_date: string
+          to_user: string
+        }
+        Update: {
+          created_at?: string
+          from_user?: string
+          game?: string
+          id?: string
+          play_date?: string
+          to_user?: string
         }
         Relationships: []
       }
@@ -560,6 +609,7 @@ export type Database = {
           opened: number
           path: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           altitude_m: number
@@ -593,6 +643,7 @@ export type Database = {
           circuit_id: string
           play_date: string
         }
+        ComputedFields: never
         Insert: {
           circuit_id: string
           play_date: string
@@ -620,6 +671,7 @@ export type Database = {
           solved: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           finished?: boolean
           finished_at?: string | null
@@ -643,6 +695,7 @@ export type Database = {
           game: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           game: string
           weekday: number
@@ -660,6 +713,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -691,6 +745,7 @@ export type Database = {
           season: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -715,6 +770,7 @@ export type Database = {
           play_date: string
           stats: string[]
         }
+        ComputedFields: never
         Insert: {
           item_ids: string[]
           play_date: string
@@ -742,6 +798,7 @@ export type Database = {
           updated_at: string
           wins: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           birth_year?: number | null
@@ -782,6 +839,7 @@ export type Database = {
           score: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           finished?: boolean
           finished_at?: string | null
@@ -808,6 +866,7 @@ export type Database = {
           league_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           joined_at?: string
           league_id: string
@@ -835,6 +894,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -865,6 +925,7 @@ export type Database = {
           league_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -897,6 +958,7 @@ export type Database = {
           name: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -919,6 +981,7 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           updated_at?: string
           user_id?: string
@@ -938,18 +1001,19 @@ export type Database = {
           dedupe_key: string
           delivery: string | null
           id: number
-          payload: Json
+          payload: NonNullable<Json>
           sent_at: string | null
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
           dedupe_key: string
           delivery?: string | null
           id?: never
-          payload?: Json
+          payload?: NonNullable<Json>
           sent_at?: string | null
           type: string
           user_id: string
@@ -960,7 +1024,7 @@ export type Database = {
           dedupe_key?: string
           delivery?: string | null
           id?: never
-          payload?: Json
+          payload?: NonNullable<Json>
           sent_at?: string | null
           type?: string
           user_id?: string
@@ -974,6 +1038,7 @@ export type Database = {
           driver_result: boolean
           free_pack: boolean
           friend_request: boolean
+          game_challenge: boolean
           gp_wall_message: boolean
           gp_wall_open: boolean
           new_wallpaper: boolean
@@ -983,12 +1048,14 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           daily_game?: boolean
           dotd_open?: boolean
           driver_result?: boolean
           free_pack?: boolean
           friend_request?: boolean
+          game_challenge?: boolean
           gp_wall_message?: boolean
           gp_wall_open?: boolean
           new_wallpaper?: boolean
@@ -1004,6 +1071,7 @@ export type Database = {
           driver_result?: boolean
           free_pack?: boolean
           friend_request?: boolean
+          game_challenge?: boolean
           gp_wall_message?: boolean
           gp_wall_open?: boolean
           new_wallpaper?: boolean
@@ -1017,7 +1085,7 @@ export type Database = {
       }
       predictions: {
         Row: {
-          bonus: Json
+          bonus: NonNullable<Json>
           created_at: string
           picks: string[]
           points: number | null
@@ -1026,8 +1094,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          bonus?: Json
+          bonus?: NonNullable<Json>
           created_at?: string
           picks: string[]
           points?: number | null
@@ -1037,7 +1106,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          bonus?: Json
+          bonus?: NonNullable<Json>
           created_at?: string
           picks?: string[]
           points?: number | null
@@ -1062,6 +1131,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           position: number
@@ -1098,6 +1168,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -1140,6 +1211,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth_key: string
           created_at?: string
@@ -1172,6 +1244,7 @@ export type Database = {
           scored_at: string | null
           season: number
         }
+        ComputedFields: never
         Insert: {
           bonus_results?: Json | null
           driver_results_queued_at?: string | null
@@ -1213,6 +1286,7 @@ export type Database = {
           sprint_points: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           constructor_id: string
           constructor_name: string
@@ -1256,6 +1330,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           body: string
@@ -1285,6 +1360,7 @@ export type Database = {
           total_points: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           awarded_at?: string
           id?: string
@@ -1321,6 +1397,7 @@ export type Database = {
           user_id: string
           wallpaper_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id?: string
@@ -1359,6 +1436,7 @@ export type Database = {
           width: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credit?: string | null
@@ -1401,7 +1479,7 @@ export type Database = {
     }
     Functions: {
       admin_active_today: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           claimed_pack: boolean
@@ -1418,14 +1496,14 @@ export type Database = {
           voted: boolean
         }[]
       }
-      admin_activity: { Args: never; Returns: Json }
+      admin_activity: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_album_delete_collection: {
         Args: { p_id: string }
         Returns: boolean
       }
-      admin_album_economy: { Args: never; Returns: Json }
+      admin_album_economy: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_album_list_cards: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           id: string
@@ -1438,7 +1516,10 @@ export type Database = {
           subtitle: string
         }[]
       }
-      admin_album_list_collections: { Args: never; Returns: Json }
+      admin_album_list_collections: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_album_save_card: {
         Args: { p_card: Json; p_create?: boolean }
         Returns: string
@@ -1481,7 +1562,7 @@ export type Database = {
         Args: { p_post_id: string }
         Returns: undefined
       }
-      admin_get_schedule: { Args: never; Returns: Json }
+      admin_get_schedule: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_gp_posts: {
         Args: { p_limit?: number; p_search?: string }
         Returns: {
@@ -1531,7 +1612,7 @@ export type Database = {
         Args: { p_game: string; p_weekday: number }
         Returns: undefined
       }
-      admin_user_stats: { Args: never; Returns: Json }
+      admin_user_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       album_are_friends: { Args: { a: string; b: string }; Returns: boolean }
       album_cancel_trade: { Args: { p_trade_id: string }; Returns: boolean }
       album_card_json: {
@@ -1543,7 +1624,7 @@ export type Database = {
         Args: { p_extra: number; p_outcome: string; p_user: string }
         Returns: Json
       }
-      album_free_pack_today: { Args: never; Returns: Json }
+      album_free_pack_today: { Args: Record<PropertyKey, never>; Returns: Json }
       album_friend_card_status: {
         Args: { p_cards: string[]; p_friend: string }
         Returns: {
@@ -1553,7 +1634,7 @@ export type Database = {
         }[]
       }
       album_get_collection: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           card_id: string
           foil_quantity: number
@@ -1567,11 +1648,14 @@ export type Database = {
           subtitle: string
         }[]
       }
-      album_get_collections: { Args: never; Returns: Json }
+      album_get_collections: { Args: Record<PropertyKey, never>; Returns: Json }
       album_get_friend_duplicates: { Args: { p_friend: string }; Returns: Json }
-      album_get_recycle_info: { Args: never; Returns: Json }
+      album_get_recycle_info: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       album_get_trade_friends: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           display_name: string
@@ -1584,9 +1668,9 @@ export type Database = {
         Args: { p_card: string; p_foil: boolean; p_user: string }
         Returns: boolean
       }
-      album_list_trades: { Args: never; Returns: Json }
-      album_open_daily_pack: { Args: never; Returns: Json }
-      album_open_free_pack: { Args: never; Returns: Json }
+      album_list_trades: { Args: Record<PropertyKey, never>; Returns: Json }
+      album_open_daily_pack: { Args: Record<PropertyKey, never>; Returns: Json }
+      album_open_free_pack: { Args: Record<PropertyKey, never>; Returns: Json }
       album_pick_card: { Args: { p_rarity: string }; Returns: string }
       album_pick_rarity: {
         Args: {
@@ -1619,7 +1703,7 @@ export type Database = {
         Returns: number
       }
       album_sync_cards: { Args: { p_cards: Json }; Returns: number }
-      album_today_pack: { Args: never; Returns: Json }
+      album_today_pack: { Args: Record<PropertyKey, never>; Returns: Json }
       album_tradable: {
         Args: { p_card: string; p_foil: boolean; p_user: string }
         Returns: number
@@ -1627,12 +1711,16 @@ export type Database = {
       all_distinct: { Args: { items: string[] }; Returns: boolean }
       award_trophies: { Args: { p_season: number }; Returns: number }
       bonus_points: { Args: { answers: Json; results: Json }; Returns: number }
+      challenge_progress: {
+        Args: { p_date: string; p_game: string; p_user: string }
+        Returns: Json
+      }
       create_league: { Args: { p_name: string }; Returns: string }
       delete_gp_post: { Args: { p_post_id: string }; Returns: boolean }
       delete_league_post: { Args: { p_post_id: string }; Returns: boolean }
       dg_cmp: { Args: { a: number; b: number }; Returns: string }
       dg_ensure_today: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           item_id: string
@@ -1647,16 +1735,22 @@ export type Database = {
       }
       dg_feedback: {
         Args: {
-          g: Database["public"]["Tables"]["hl_items"]["Row"]
-          s: Database["public"]["Tables"]["hl_items"]["Row"]
+          g: Omit<
+            Database["public"]["Tables"]["hl_items"]["Row"],
+            Database["public"]["Tables"]["hl_items"]["ComputedFields"]
+          >
+          s: Omit<
+            Database["public"]["Tables"]["hl_items"]["Row"],
+            Database["public"]["Tables"]["hl_items"]["ComputedFields"]
+          >
         }
         Returns: Json
       }
-      dg_get_game: { Args: never; Returns: Json }
-      dg_list_drivers: { Args: never; Returns: Json }
-      dg_open_pack: { Args: never; Returns: Json }
+      dg_get_game: { Args: Record<PropertyKey, never>; Returns: Json }
+      dg_list_drivers: { Args: Record<PropertyKey, never>; Returns: Json }
+      dg_open_pack: { Args: Record<PropertyKey, never>; Returns: Json }
       dg_submit: { Args: { p_guess: string }; Returns: Json }
-      dg_today_pack: { Args: never; Returns: Json }
+      dg_today_pack: { Args: Record<PropertyKey, never>; Returns: Json }
       dotd_get: {
         Args: { p_round: number; p_season: number }
         Returns: {
@@ -1680,8 +1774,9 @@ export type Database = {
           result: string
         }[]
       }
+      game_challenge_friend: { Args: { p_friend: string }; Returns: string }
       game_circuit_list: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           city: string
           id: string
@@ -1692,10 +1787,10 @@ export type Database = {
         Args: { p_circuit: string; p_misses: number }
         Returns: Json
       }
-      game_date: { Args: never; Returns: string }
-      game_ensure_today: { Args: never; Returns: string }
+      game_date: { Args: Record<PropertyKey, never>; Returns: string }
+      game_ensure_today: { Args: Record<PropertyKey, never>; Returns: string }
       game_get_puzzle: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           answer_id: string
           clues: Json
@@ -1721,8 +1816,8 @@ export type Database = {
           streak: number
         }[]
       }
-      game_today_info: { Args: never; Returns: Json }
-      game_today_progress: { Args: never; Returns: Json }
+      game_today_info: { Args: Record<PropertyKey, never>; Returns: Json }
+      game_today_progress: { Args: Record<PropertyKey, never>; Returns: Json }
       game_weekly_friends_leaderboard: {
         Args: { p_week_offset?: number }
         Returns: {
@@ -1756,7 +1851,7 @@ export type Database = {
         }[]
       }
       get_friends: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           display_name: string
@@ -1851,8 +1946,9 @@ export type Database = {
           username: string
         }[]
       }
+      get_my_challenges: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_leagues: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           invite_code: string
@@ -1944,7 +2040,7 @@ export type Database = {
       }
       get_user_album: { Args: { p_user_id: string }; Returns: Json }
       get_wallpaper_uploaders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           display_name: string
@@ -1953,7 +2049,7 @@ export type Database = {
         }[]
       }
       hl_ensure_today: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           item_ids: string[]
           play_date: string
@@ -1966,15 +2062,21 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      hl_get_game: { Args: never; Returns: Json }
-      hl_open_pack: { Args: never; Returns: Json }
+      hl_get_game: { Args: Record<PropertyKey, never>; Returns: Json }
+      hl_open_pack: { Args: Record<PropertyKey, never>; Returns: Json }
       hl_stat_value: {
-        Args: { i: Database["public"]["Tables"]["hl_items"]["Row"]; s: string }
+        Args: {
+          i: Omit<
+            Database["public"]["Tables"]["hl_items"]["Row"],
+            Database["public"]["Tables"]["hl_items"]["ComputedFields"]
+          >
+          s: string
+        }
         Returns: number
       }
       hl_submit: { Args: { p_pick: string; p_round: number }; Returns: Json }
-      hl_today_pack: { Args: never; Returns: Json }
-      is_admin: { Args: never; Returns: boolean }
+      hl_today_pack: { Args: Record<PropertyKey, never>; Returns: Json }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       join_league: {
         Args: { p_code: string }
         Returns: {
@@ -1982,7 +2084,7 @@ export type Database = {
           joined_league_id: string
         }[]
       }
-      league_min_members: { Args: never; Returns: number }
+      league_min_members: { Args: Record<PropertyKey, never>; Returns: number }
       leave_league: { Args: { p_league_id: string }; Returns: boolean }
       post_to_gp: {
         Args: { p_body: string; p_round: number; p_season: number }
@@ -1992,11 +2094,26 @@ export type Database = {
         Args: { p_body: string; p_league_id: string }
         Returns: string
       }
-      queue_daily_game_reminders: { Args: never; Returns: number }
-      queue_dotd_open_notifications: { Args: never; Returns: number }
-      queue_free_pack_reminders: { Args: never; Returns: number }
-      queue_gp_wall_open_notifications: { Args: never; Returns: number }
-      queue_prediction_reminders: { Args: never; Returns: number }
+      queue_daily_game_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      queue_dotd_open_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      queue_free_pack_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      queue_gp_wall_open_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      queue_prediction_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       remove_friend: { Args: { p_user_id: string }; Returns: boolean }
       respond_friend_request: {
         Args: { p_accept: boolean; p_requester_id: string }
@@ -2035,7 +2152,10 @@ export type Database = {
         }[]
       }
       send_friend_request: { Args: { p_user_id: string }; Returns: string }
-      send_test_notification: { Args: never; Returns: undefined }
+      send_test_notification: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       set_profile_showcase: { Args: { p_cards: string[] }; Returns: undefined }
       sync_race_results: {
         Args: { p_round: number; p_rows: Json; p_season: number }
