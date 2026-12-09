@@ -93,7 +93,7 @@ export function FriendsPage() {
   const sendChallenge = async (friendId: string): Promise<FriendResult> => {
     const result = await challenge(friendId);
     return result.ok
-      ? { ok: true, message: "¡Reto enviado! Tu amigo recibe un aviso." }
+      ? { ok: true, message: "¡Reto enviado! Tu amigo tiene que aceptarlo antes de jugar." }
       : { ok: false, message: result.message };
   };
 

@@ -7,7 +7,7 @@ export type SettingsTab = (typeof TABS)[number];
 export const Route = createFileRoute("/_privado/ajustes")({
   // Permite abrir una pestaña directo: /ajustes?tab=app
   validateSearch: (search: Record<string, unknown>): { tab?: SettingsTab } => {
-    const tab = search.tab;
+    const tab = search["tab"];
     return typeof tab === "string" && (TABS as readonly string[]).includes(tab)
       ? { tab: tab as SettingsTab }
       : {};

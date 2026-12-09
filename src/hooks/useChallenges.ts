@@ -7,8 +7,13 @@ const KNOWN_ERRORS = [
   "Solo podés retar a tus amigos",
   "No podés retarte a vos mismo",
   "Hoy no hay juego diario",
+  "Tu amigo ya empezó el juego de hoy",
   "Llegaste al límite de retos de hoy",
   "Ya hay un reto con esta persona para hoy",
+  "No encontramos ese reto",
+  "Este reto ya fue respondido",
+  "Este reto ya venció",
+  "Ya empezaste el juego de hoy, no podés aceptar este reto",
   "Necesitás iniciar sesión",
 ];
 
@@ -60,5 +65,23 @@ export function useChallenges(refreshKey = 0) {
     [load],
   );
 
-  return { data, loading, error, challenge, reload: load };
+  const respond = useCallback(
+    async (challengeId: string, accept: boolean): Promise<ChallengeResponse> => {
+      const { error: rpcError } = await supabase.rpc("game_challenge_respond", {
+        p_challenge: challengeId,
+        p_accept: accept,
+      });
+      if (rpcError) {
+        console.error("Responder un reto:", rpcError);
+        const known = KNOWN_ERRORS.find((text) => rpcError.message.includes(text));
+        void load();
+        return { ok: false, message: known ?? "No pudimos responder el reto. Probá de nuevo." };
+      }
+      await load();
+      return { ok: true };
+    },
+    [load],
+  );
+
+  return { data, loading, error, challenge, respond, reload: load };
 }

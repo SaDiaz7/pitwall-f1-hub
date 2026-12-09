@@ -1,4 +1,13 @@
-export type ChallengeOutcome = "pending" | "won" | "lost" | "draw" | "expired";
+export type ChallengeOutcome =
+  | "invited" // te retaron y todavía no respondiste
+  | "awaiting" // retaste y el otro todavía no respondió
+  | "declined" // el reto fue rechazado
+  | "void" // el retado jugó sin aceptar: reto anulado
+  | "pending" // aceptado, en juego
+  | "won"
+  | "lost"
+  | "draw"
+  | "expired";
 
 export interface ChallengeOther {
   user_id: string;

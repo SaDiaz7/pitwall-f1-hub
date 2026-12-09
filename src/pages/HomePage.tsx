@@ -20,6 +20,7 @@ import { getTeamColor } from "@/lib/team-colors";
 import { TeamStripe } from "@/components/TeamStripe";
 import { ChampionBanner } from "@/components/ChampionBanner";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { ColapintoSlide } from "@/components/ColapintoSlide";
 import { HomeNews } from "@/components/HomeNews";
 import { TodayGameCard } from "@/components/TodayGameCard";
 import { WrappedCard } from "@/components/WrappedCard";
@@ -332,6 +333,11 @@ export function HomePage() {
             key: "champion",
             glow: "shadow-[0_0_50px_-10px_rgba(251,191,36,0.55)]",
             content: <ChampionBanner />,
+          },
+          {
+            key: "colapinto",
+            glow: "shadow-[0_0_50px_-10px_rgba(116,172,223,0.55)]",
+            content: <ColapintoSlide />,
           },
           ...(session
             ? [

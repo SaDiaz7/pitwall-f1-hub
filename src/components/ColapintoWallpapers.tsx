@@ -1,13 +1,16 @@
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
+import { MasonryGrid } from "@/components/MasonryGrid";
 import { WallpaperModal } from "@/components/WallpaperModal";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useSession } from "@/hooks/useSession";
 import { useWallpapers } from "@/hooks/useWallpapers";
-import { getWallpaperUrls, orientationOf } from "@/lib/wallpapers";
-import { cn } from "@/lib/utils";
+import { getWallpaperUrls, type Wallpaper } from "@/lib/wallpapers";
 
 const MAX = 12;
+
+// Proporción de cada fondo (con un límite para que ninguno quede enorme).
+const ratioOf = (w: Wallpaper) => Math.min(2, Math.max(0.5, w.width / w.height));
 
 export function ColapintoWallpapers({ driverId }: { driverId: string }) {
   const { session } = useSession();
@@ -15,16 +18,17 @@ export function ColapintoWallpapers({ driverId }: { driverId: string }) {
   const { wallpapers, loading, reload } = useWallpapers();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const mine = wallpapers.filter((w) => w.driver_id === driverId);
+  const mine = useMemo(() => wallpapers.filter((w) => w.driver_id === driverId), [wallpapers, driverId]);
+  const shown = useMemo(() => mine.slice(0, MAX), [mine]);
   const selected = selectedId ? (mine.find((w) => w.id === selectedId) ?? null) : null;
 
   if (loading) {
     return (
       <section>
         <div className="skeleton mb-3 h-8 w-56" />
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {Array.from({ length: 6 }, (_, i) => (
-            <li key={i} className="skeleton aspect-[4/3]" />
+            <li key={i} className="skeleton aspect-[3/4]" />
           ))}
         </ul>
       </section>
@@ -42,45 +46,35 @@ export function ColapintoWallpapers({ driverId }: { driverId: string }) {
         </Link>
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
-        {mine.slice(0, MAX).map((w, index) => {
-          const landscape = orientationOf(w.width, w.height) === "landscape";
-          const thumb = getWallpaperUrls(w.id).thumb;
-
-          return (
-            <li key={w.id} className="fade-up" style={{ "--i": Math.min(index, 8) } as CSSProperties}>
-              <button
-                type="button"
-                onClick={() => setSelectedId(w.id)}
-                aria-label={`Ver fondo de ${w.driver_name ?? "Franco"} (${w.year})`}
-                className="card-link group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border bg-secondary"
-              >
-                {!landscape && (
-                  <img
-                    src={thumb}
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl"
-                  />
-                )}
-                <img
-                  src={thumb}
-                  alt=""
-                  loading="lazy"
-                  className={cn(
-                    "relative h-full w-full transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100",
-                    landscape ? "object-cover" : "object-contain",
-                  )}
-                />
-                <span className="absolute bottom-2 left-2 rounded-md bg-background/80 px-2 py-0.5 text-xs font-bold backdrop-blur">
-                  {w.year}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <MasonryGrid
+        items={shown}
+        getKey={(w) => w.id}
+        getRatio={ratioOf}
+        minColumnPx={170}
+        maxColumns={6}
+        footerUnits={0}
+        renderItem={(w, index) => (
+          <div className="fade-up" style={{ "--i": Math.min(index, 8) } as CSSProperties}>
+            <button
+              type="button"
+              onClick={() => setSelectedId(w.id)}
+              aria-label={`Ver fondo de ${w.driver_name ?? "Franco"} (${w.year})`}
+              className="card-link group relative block w-full overflow-hidden rounded-2xl border bg-secondary"
+              style={{ aspectRatio: String(ratioOf(w)) }}
+            >
+              <img
+                src={getWallpaperUrls(w.id).thumb}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
+              <span className="absolute bottom-2 left-2 rounded-md bg-background/80 px-2 py-0.5 text-xs font-bold backdrop-blur">
+                {w.year}
+              </span>
+            </button>
+          </div>
+        )}
+      />
 
       {selected && (
         <WallpaperModal

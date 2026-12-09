@@ -574,6 +574,8 @@ export type Database = {
           game: string
           id: string
           play_date: string
+          responded_at: string | null
+          status: string
           to_user: string
         }
         ComputedFields: never
@@ -583,6 +585,8 @@ export type Database = {
           game: string
           id?: string
           play_date: string
+          responded_at?: string | null
+          status?: string
           to_user: string
         }
         Update: {
@@ -591,6 +595,8 @@ export type Database = {
           game?: string
           id?: string
           play_date?: string
+          responded_at?: string | null
+          status?: string
           to_user?: string
         }
         Relationships: []
@@ -1711,6 +1717,10 @@ export type Database = {
       all_distinct: { Args: { items: string[] }; Returns: boolean }
       award_trophies: { Args: { p_season: number }; Returns: number }
       bonus_points: { Args: { answers: Json; results: Json }; Returns: number }
+      challenge_has_started: {
+        Args: { p_date: string; p_game: string; p_user: string }
+        Returns: boolean
+      }
       challenge_progress: {
         Args: { p_date: string; p_game: string; p_user: string }
         Returns: Json
@@ -1775,6 +1785,10 @@ export type Database = {
         }[]
       }
       game_challenge_friend: { Args: { p_friend: string }; Returns: string }
+      game_challenge_respond: {
+        Args: { p_accept: boolean; p_challenge: string }
+        Returns: string
+      }
       game_circuit_list: {
         Args: Record<PropertyKey, never>
         Returns: {

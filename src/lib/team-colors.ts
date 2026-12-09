@@ -33,7 +33,7 @@ const COLORS_BY_NAME: [string, string][] = [
   ["mcl", "#FF4230"],
   ["red bull", "#3671C6"],
   ["aston martin", "#229971"],
-  ["alpine", "#0093CC"],
+  ["alpine", "#d961d3"],
   ["williams", "#64C4FF"],
   ["racing bulls", "#6692FF"],
   ["rb f1", "#6692FF"],

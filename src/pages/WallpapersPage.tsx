@@ -19,10 +19,12 @@ import {
   orientationOf,
   qualityLabel,
   type Orientation,
+  type Wallpaper,
 } from "@/lib/wallpapers";
 import { TeamStripe } from "@/components/TeamStripe";
 import { LikeButton } from "@/components/LikeButton";
 import { Pagination } from "@/components/Pagination";
+import { MasonryGrid } from "@/components/MasonryGrid";
 
 interface Filters {
   year: string;
@@ -47,6 +49,9 @@ function uniqueOptions(items: { id: string | null; name: string | null }[]) {
     .map(([id, name]) => ({ id, name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+// Proporción de cada fondo (con un límite para que ninguno quede enorme).
+const ratioOf = (w: Wallpaper) => Math.min(2, Math.max(0.5, w.width / w.height));
 
 function FilterSelect({
   label,
@@ -274,16 +279,16 @@ export function WallpapersPage() {
               </>
             )}
           </p>
-          <ul className={GRID}>
-            {visible.map((w, index) => {
+          <MasonryGrid
+            items={visible}
+            getKey={(w) => w.id}
+            getRatio={ratioOf}
+            renderItem={(w, index) => {
               const name = w.driver_name ?? w.team_name ?? "Fondo";
               const uploader = w.uploaded_by ? uploaders.get(w.uploaded_by) : undefined;
-              // Cada fondo conserva su proporción (con un límite para que ninguno quede enorme).
-              const ratio = Math.min(2, Math.max(0.5, w.width / w.height));
 
               return (
-                <li
-                  key={w.id}
+                <div
                   className="fade-up relative overflow-hidden rounded-2xl border bg-card"
                   style={{ "--i": Math.min(index, 10) } as CSSProperties}
                 >
@@ -292,7 +297,7 @@ export function WallpapersPage() {
                     onClick={() => setSelectedId(w.id)}
                     className="group relative block w-full text-left"
                   >
-                    <div className="overflow-hidden" style={{ aspectRatio: String(ratio) }}>
+                    <div className="overflow-hidden" style={{ aspectRatio: String(ratioOf(w)) }}>
                       <img
                         src={getWallpaperUrls(w.id).thumb}
                         alt={name}
@@ -331,10 +336,10 @@ export function WallpapersPage() {
                     label={name}
                     className="absolute right-2 top-2 bg-background/80 backdrop-blur"
                   />
-                </li>
+                </div>
               );
-            })}
-          </ul>
+            }}
+          />
           <Pagination page={currentPage} totalPages={totalPages} onChange={goToPage} />
         </>
       )}

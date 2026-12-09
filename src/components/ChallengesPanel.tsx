@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { useChallenges } from "@/hooks/useChallenges";
 import { useFriends } from "@/hooks/useFriends";
 import { getInitials } from "@/hooks/useProfile";
@@ -39,9 +40,24 @@ function describe(item: ChallengeItem): { text: string; tone: Tone } {
   if (item.outcome === "draw") return { text: `Empate. ${score}`, tone: "draw" };
   if (item.outcome === "expired") return { text: "Sin respuesta", tone: "wait" };
 
+  if (item.outcome === "invited") return { text: "Te retó · aceptá antes de jugar", tone: "action" };
+  if (item.outcome === "awaiting") return { text: `Esperando que ${name} acepte`, tone: "wait" };
+  if (item.outcome === "declined") {
+    return {
+      text: item.direction === "sent" ? `${name} rechazó el reto` : "Rechazaste el reto",
+      tone: "wait",
+    };
+  }
+  if (item.outcome === "void") {
+    return {
+      text: item.direction === "sent" ? `${name} jugó sin aceptar · reto anulado` : "Jugaste sin aceptar · reto anulado",
+      tone: "wait",
+    };
+  }
+
   if (!item.my_finished) {
     return {
-      text: item.direction === "received" ? "Te retó · jugá para responder" : "Jugá tu partida para competir",
+      text: item.direction === "received" ? "Reto aceptado · jugá tu partida" : `${name} aceptó · jugá tu partida`,
       tone: "action",
     };
   }
@@ -67,7 +83,7 @@ function PersonAvatar({ person }: { person: ChallengeOther }) {
 }
 
 export function ChallengesPanel({ refreshKey, canChallenge }: { refreshKey: number; canChallenge: boolean }) {
-  const { data, loading, error, challenge } = useChallenges(refreshKey);
+  const { data, loading, error, challenge, respond } = useChallenges(refreshKey);
   const { rows } = useFriends();
 
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -89,7 +105,19 @@ export function ChallengesPanel({ refreshKey, canChallenge }: { refreshKey: numb
     setBusyId(null);
     setMessage(
       result.ok
-        ? { type: "ok", text: "¡Reto enviado! Tu amigo recibe un aviso." }
+        ? { type: "ok", text: "¡Reto enviado! Tu amigo tiene que aceptarlo antes de jugar." }
+        : { type: "error", text: result.message },
+    );
+  };
+
+  const onRespond = async (challengeId: string, accept: boolean) => {
+    setBusyId(challengeId);
+    setMessage(null);
+    const result = await respond(challengeId, accept);
+    setBusyId(null);
+    setMessage(
+      result.ok
+        ? { type: "ok", text: accept ? "¡Reto aceptado! Jugá tu partida para competir." : "Reto rechazado." }
         : { type: "error", text: result.message },
     );
   };
@@ -101,8 +129,8 @@ export function ChallengesPanel({ refreshKey, canChallenge }: { refreshKey: numb
           <Trophy className="h-6 w-6 text-primary" aria-hidden="true" /> Retos con amigos
         </h2>
         <p className="text-sm text-muted-foreground">
-          Retá a un amigo a ganarle en el juego de hoy. Cada uno juega por su cuenta y, cuando los dos terminan, se
-          compara quién lo hizo mejor.
+          Retá a un amigo que todavía no haya empezado el juego de hoy. Tiene que aceptar antes de jugar; después cada
+          uno juega por su cuenta y, cuando los dos terminan, se compara quién lo hizo mejor.
         </p>
       </div>
 
@@ -168,17 +196,43 @@ export function ChallengesPanel({ refreshKey, canChallenge }: { refreshKey: numb
                 return (
                   <li
                     key={item.id}
-                    className={cn("fade-up flex items-center gap-3 rounded-2xl border bg-card p-3", TONE_STYLES[state.tone])}
+                    className={cn(
+                      "fade-up flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-card p-3",
+                      TONE_STYLES[state.tone],
+                    )}
                     style={stagger(index)}
                   >
                     <PersonAvatar person={item.other} />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{nameOf(item.other)}</p>
                       <p className={cn("truncate text-xs font-semibold", TONE_TEXT[state.tone])}>{state.text}</p>
                       <p className="truncate text-[11px] text-muted-foreground">
                         {dayLabel(item.play_date, data.today)} · {GAME_LABELS[item.game] ?? item.game}
                       </p>
                     </div>
+                    {item.outcome === "invited" && (
+                      <div className="flex w-full gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={busyId !== null}
+                          onClick={() => void onRespond(item.id, true)}
+                          className="bg-gradient-primary font-semibold transition-transform active:scale-95"
+                        >
+                          Aceptar
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={busyId !== null}
+                          onClick={() => void onRespond(item.id, false)}
+                          className="transition-transform active:scale-95"
+                        >
+                          Rechazar
+                        </Button>
+                      </div>
+                    )}
                   </li>
                 );
               })}

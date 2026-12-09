@@ -234,7 +234,7 @@ function buildMessage(type: string, rows: OutboxRow[]): Message | null {
       const label = game === "hl" ? "¿Más o menos?" : game === "dg" ? "Adiviná el piloto" : "Adiviná el circuito";
       return {
         title: `${from} te retó`,
-        body: `Te desafió a ganarle en el juego de hoy: ${label}. ¿Aceptás?`,
+        body: `Te desafió en el juego de hoy: ${label}. Aceptá el reto antes de jugar.`,
         url: "/juego",
         tag: `challenge-${first.id}`,
       };
