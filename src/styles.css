@@ -585,3 +585,25 @@
     background-color: oklch(1 0 0 / 35%);
   }
 }
+
+
+/* ---- Cartas de Navidad: copos de nieve ---- */
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -6cqw, 0); opacity: 0; }
+  12% { opacity: 0.95; }
+  88% { opacity: 0.95; }
+  100% { transform: translate3d(var(--drift, 3cqw), 82cqw, 0); opacity: 0; }
+}
+
+.snowflake {
+  animation: snow-fall var(--d, 7s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    opacity: 0.85;
+    transform: translate3d(0, var(--y, 0cqw), 0);
+  }
+}

@@ -25,7 +25,8 @@ type FieldKey =
   | "titles"
   | "country_code"
   | "wiki_url"
-  | "image";
+  | "image"
+  | "edition";
 
 type CardRow = {
   id: string;
@@ -61,12 +62,12 @@ const RARITIES: Rarity[] = ["common", "rare", "epic", "legendary", "mythic"];
 
 // Qué datos tiene cada tipo de carta.
 const KIND_FIELDS: Record<EditableKind, FieldKey[]> = {
-  driver: ["team_id", "team_name", "number", "points", "wins", "position", "image", "wiki_url"],
-  team: ["team_id", "team_name", "points", "wins", "position"],
-  livery: ["team_id", "team_name", "team_code", "image"],
-  helmet: ["driver_name", "driver_code", "team_id", "team_name", "team_code", "image"],
-  manager: ["team_id", "team_name", "team_code", "country_code", "since", "titles", "image"],
-  engineer: ["team_id", "team_name", "team_code", "country_code", "since", "titles", "image"],
+  driver: ["team_id", "team_name", "number", "points", "wins", "position", "image", "wiki_url", "edition"],
+  team: ["team_id", "team_name", "points", "wins", "position", "edition"],
+  livery: ["team_id", "team_name", "team_code", "image", "edition"],
+  helmet: ["driver_name", "driver_code", "team_id", "team_name", "team_code", "image", "edition"],
+  manager: ["team_id", "team_name", "team_code", "country_code", "since", "titles", "image", "edition"],
+  engineer: ["team_id", "team_name", "team_code", "country_code", "since", "titles", "image", "edition"],
 };
 
 const NUMERIC_FIELDS: FieldKey[] = ["number", "points", "wins", "position", "since", "titles"];
@@ -87,6 +88,7 @@ const ALL_FIELDS: FieldKey[] = [
   "country_code",
   "wiki_url",
   "image",
+  "edition",
 ];
 
 const FIELD_LABELS: Record<FieldKey, string> = {
@@ -104,10 +106,12 @@ const FIELD_LABELS: Record<FieldKey, string> = {
   country_code: "País (código)",
   wiki_url: "Link de Wikipedia",
   image: "Archivo de la imagen",
+  edition: "Edición (opcional)",
 };
 
 const FIELD_HINTS: Partial<Record<FieldKey, string>> = {
   team_id: "Define el color de la carta. Elegí uno de la lista o escribí otro (ej. maserati).",
+  edition: "Dejalo vacío en las cartas normales. Para las de Navidad escribí navidad2026.",
   image:
     "Opcional. Si lo dejás vacío usa la regla automática (cascos: helmets/<identificador>.png). Para un piloto de otra temporada ponele un nombre propio, ej. stroll2017.png",
   country_code: "Mismo formato que las cartas de circuito.",
@@ -169,6 +173,7 @@ function emptyFields(): Record<FieldKey, string> {
     country_code: "",
     wiki_url: "",
     image: "",
+    edition: "",
   };
 }
 

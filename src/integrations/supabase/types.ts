@@ -1,6 +1,3 @@
-Need to install the following packages:
-supabase@3.5.0
-Ok to proceed? (y) 
 export type Json =
   | string
   | number
@@ -165,6 +162,28 @@ export type Database = {
         }
         Relationships: []
       }
+      album_editions: {
+        Row: {
+          edition: string
+          ends_on: string
+          label: string
+          starts_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          edition: string
+          ends_on: string
+          label: string
+          starts_on: string
+        }
+        Update: {
+          edition?: string
+          ends_on?: string
+          label?: string
+          starts_on?: string
+        }
+        Relationships: []
+      }
       album_pack_claims: {
         Row: {
           cards: NonNullable<Json>
@@ -196,6 +215,7 @@ export type Database = {
       album_pack_rules: {
         Row: {
           cards: number
+          event_chance: number
           guaranteed_rare: boolean
           outcome: string
           w_common: number
@@ -207,6 +227,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cards: number
+          event_chance?: number
           guaranteed_rare?: boolean
           outcome: string
           w_common?: number
@@ -217,6 +238,7 @@ export type Database = {
         }
         Update: {
           cards?: number
+          event_chance?: number
           guaranteed_rare?: boolean
           outcome?: string
           w_common?: number
@@ -1621,6 +1643,8 @@ export type Database = {
       admin_user_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       album_are_friends: { Args: { a: string; b: string }; Returns: boolean }
       album_cancel_trade: { Args: { p_trade_id: string }; Returns: boolean }
+      album_card_available: { Args: { p_stats: Json }; Returns: boolean }
+      album_card_is_event: { Args: { p_stats: Json }; Returns: boolean }
       album_card_json: {
         Args: { p_card: string; p_foil: boolean }
         Returns: Json
@@ -1678,6 +1702,7 @@ export type Database = {
       album_open_daily_pack: { Args: Record<PropertyKey, never>; Returns: Json }
       album_open_free_pack: { Args: Record<PropertyKey, never>; Returns: Json }
       album_pick_card: { Args: { p_rarity: string }; Returns: string }
+      album_pick_event_card: { Args: { p_min_rare?: boolean }; Returns: string }
       album_pick_rarity: {
         Args: {
           p_min_rare: boolean
