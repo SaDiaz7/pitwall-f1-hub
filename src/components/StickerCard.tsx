@@ -181,8 +181,8 @@ function Snowfall() {
           style={
             {
               left: `${flake.x}%`,
-              width: `${flake.size}cqw`,
-              height: `${flake.size}cqw`,
+              width: `${flake.size * 1.4}cqw`,
+              height: `${flake.size * 1.4}cqw`,
               filter: "drop-shadow(0 0 1cqw rgba(186,230,253,0.9))",
               "--d": `${flake.duration}s`,
               "--delay": `${flake.delay}s`,

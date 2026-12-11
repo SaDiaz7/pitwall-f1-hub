@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
-import { KIND_ORDER, RARITY_RANK, type AlbumEntry, type CardKind, type Rarity } from "@/lib/album";
+import { KIND_ORDER, RARITY_RANK, cardEdition, type AlbumEntry, type CardKind, type Rarity } from "@/lib/album";
 
 export function useAlbum() {
   const { session, loading: sessionLoading } = useSession();
@@ -48,7 +48,19 @@ export function useAlbum() {
       manager: 0,
       engineer: 0,
     };
-    setEntries(rows.map((row) => ({ ...row, number: ++counters[row.kind] })));
+    // Las cartas de edición especial se numeran aparte, así no cambian los números del resto del álbum.
+    const editionCounters = new Map<string, number>();
+    setEntries(
+      rows.map((row) => {
+        const edition = cardEdition(row.stats);
+        if (edition) {
+          const next = (editionCounters.get(edition) ?? 0) + 1;
+          editionCounters.set(edition, next);
+          return { ...row, number: next };
+        }
+        return { ...row, number: ++counters[row.kind] };
+      }),
+    );
     setError(null);
     setLoading(false);
   }, []);

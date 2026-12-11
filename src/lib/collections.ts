@@ -7,8 +7,12 @@ export interface Collection {
   description: string | null;
   reward_outcome: string;
   reward_count: number | null;
+  // true cuando la recompensa incluye una carta mítica asegurada.
+  reward_mythic?: boolean | undefined;
   card_ids: string[];
   owned: number;
   claimed: boolean;
   claimed_cards: AlbumCard[] | null;
+  // true cuando alguna carta es de una edición que ya terminó (esas cartas ya no se consiguen).
+  closed?: boolean | undefined;
 }

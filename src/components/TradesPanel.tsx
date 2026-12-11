@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { StickerCard } from "@/components/StickerCard";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAlbum } from "@/hooks/useAlbum";
@@ -105,6 +105,17 @@ function Tile({
         </div>
       )}
     </div>
+  );
+}
+
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 text-sm font-semibold">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+        {n}
+      </span>
+      {children}
+    </p>
   );
 }
 
@@ -448,7 +459,7 @@ export function TradesPanel() {
         ) : (
           <>
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">1. Elegí a un amigo</p>
+              <Step n={1}>Elegí a un amigo</Step>
               <div className="flex flex-wrap gap-2">
                 {friends.map((item) => (
                   <button
@@ -474,7 +485,7 @@ export function TradesPanel() {
             {friend && (
               <div className="fade-up space-y-5">
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">2. Elegí una repetida tuya para dar</p>
+                  <Step n={2}>Elegí una repetida tuya para dar</Step>
                   {myDups.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Todavía no tenés repetidas para ofrecer.</p>
                   ) : (
@@ -495,9 +506,7 @@ export function TradesPanel() {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">
-                    3. Elegí una repetida de {nameOf(friend)} que quieras
-                  </p>
+                  <Step n={3}>Elegí una repetida de {nameOf(friend)} que quieras</Step>
                   {friendDups === null ? (
                     <div className="skeleton h-36 max-w-md" />
                   ) : friendDups.length === 0 ? (
@@ -519,6 +528,22 @@ export function TradesPanel() {
                   )}
                 </div>
 
+                {myGive && theirGet && (
+                  <div className="fade-up flex flex-wrap items-end gap-4 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">Das</p>
+                      <Tile card={myGive} />
+                    </div>
+                    <span aria-hidden="true" className="pb-12 text-2xl text-muted-foreground">
+                      ⇄
+                    </span>
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">Recibís</p>
+                      <Tile card={theirGet} />
+                    </div>
+                  </div>
+                )}
+                
                 <button
                   type="button"
                   onClick={() => void propose()}

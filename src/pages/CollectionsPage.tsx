@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Check, Gift } from "lucide-react";
+import { Check, Gift, Lock } from "lucide-react";
 import { AlbumNav } from "@/components/AlbumNav";
 import { AnimatedBar } from "@/components/AnimatedBar";
 import { CardModal } from "@/components/CardModal";
@@ -11,13 +11,39 @@ import { useAlbum } from "@/hooks/useAlbum";
 import { useCollections } from "@/hooks/useCollections";
 import type { AlbumCard, AlbumEntry } from "@/lib/album";
 import type { Collection } from "@/lib/collections";
+import { cn } from "@/lib/utils";
 
 function stagger(index: number): CSSProperties {
   return { "--i": index } as CSSProperties;
 }
 
-const isClaimable = (collection: Collection) =>
-  !collection.claimed && collection.card_ids.length > 0 && collection.owned >= collection.card_ids.length;
+const isComplete = (collection: Collection) =>
+  collection.card_ids.length > 0 && collection.owned >= collection.card_ids.length;
+const isClaimable = (collection: Collection) => !collection.claimed && isComplete(collection);
+// Edición terminada y colección incompleta: ya no se puede completar.
+const isDead = (collection: Collection) => Boolean(collection.closed) && !collection.claimed && !isComplete(collection);
+const progressOf = (collection: Collection) =>
+  collection.card_ids.length > 0 ? collection.owned / collection.card_ids.length : 0;
+
+// Orden: para reclamar, en progreso (las más avanzadas primero), reclamadas y, al final, las que ya no se pueden completar.
+function rankOf(collection: Collection): number {
+  if (isClaimable(collection)) return 0;
+  if (isDead(collection)) return 3;
+  if (collection.claimed) return 2;
+  return 1;
+}
+
+function LockedSlot() {
+  return (
+    <div
+      className="flex aspect-[5/7] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed text-muted-foreground/60"
+      title="Ya no se consigue"
+    >
+      <Lock className="h-4 w-4" aria-hidden="true" />
+      <span className="text-[10px] font-semibold uppercase tracking-wide">No disponible</span>
+    </div>
+  );
+}
 
 function CollectionSection({
   collection,
@@ -35,12 +61,20 @@ function CollectionSection({
   onOpen: (entry: AlbumEntry) => void;
 }) {
   const total = collection.card_ids.length;
-  const complete = total > 0 && collection.owned >= total;
+  const complete = isComplete(collection);
+  const dead = isDead(collection);
   const percent = total > 0 ? Math.round((collection.owned / total) * 100) : 0;
   const missing = total - collection.owned;
 
   return (
-    <section className="fade-up space-y-4 rounded-2xl border bg-card p-4" style={stagger(Math.min(index, 6))}>
+    <section
+      className={cn(
+        "fade-up space-y-4 rounded-2xl border bg-card p-4",
+        isClaimable(collection) && "border-primary/60 bg-primary/5",
+        dead && "opacity-80",
+      )}
+      style={stagger(Math.min(index, 6))}
+    >
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="font-display text-2xl font-bold uppercase leading-none">{collection.name}</h2>
@@ -53,9 +87,14 @@ function CollectionSection({
 
         <AnimatedBar percent={percent} className="h-2 max-w-sm" />
 
-        <p className="text-xs text-muted-foreground">
-          Recompensa: sobre de {collection.reward_count ?? "varias"} cartas
-        </p>
+        {!dead && (
+          <p className="text-xs text-muted-foreground">
+            Recompensa: sobre de {collection.reward_count ?? "varias"} cartas
+            {collection.reward_mythic && (
+              <span className="ml-2 font-semibold text-fuchsia-300">· incluye 1 carta mítica ✨</span>
+            )}
+          </p>
+        )}
 
         {collection.claimed ? (
           <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-400">
@@ -71,6 +110,11 @@ function CollectionSection({
             <Gift className="mr-2 h-4 w-4" />
             {claiming ? "Abriendo…" : "Reclamar sobre"}
           </Button>
+        ) : dead ? (
+          <p className="text-sm text-muted-foreground">
+            Edición finalizada: esta colección ya no se puede completar. Las cartas que conseguiste quedan en tu
+            álbum.
+          </p>
         ) : (
           <p className="text-sm text-muted-foreground">
             Te {missing === 1 ? "falta 1 carta" : `faltan ${missing} cartas`} para completarla.
@@ -81,7 +125,16 @@ function CollectionSection({
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
         {collection.card_ids.map((cardId) => {
           const entry = entries.get(cardId);
-          if (!entry) return null;
+
+          // Carta de una edición que ya terminó y que no tenés: el álbum no la muestra porque ya no se consigue.
+          if (!entry) {
+            return (
+              <li key={cardId}>
+                <LockedSlot />
+              </li>
+            );
+          }
+
           const have = entry.quantity + entry.foil_quantity > 0;
 
           return (
@@ -127,8 +180,9 @@ export function CollectionsPage() {
 
   const byId = new Map(entries.map((entry) => [entry.card_id, entry]));
 
-  // Las que ya podés reclamar van primero.
-  const sorted = [...collections].sort((a, b) => Number(isClaimable(b)) - Number(isClaimable(a)));
+  const sorted = [...collections].sort((a, b) => rankOf(a) - rankOf(b) || progressOf(b) - progressOf(a));
+  const completeCount = collections.filter(isComplete).length;
+  const claimableCount = collections.filter(isClaimable).length;
 
   const onClaim = async (collection: Collection) => {
     setClaimingId(collection.id);
@@ -166,6 +220,23 @@ export function CollectionsPage() {
             Cerrar
           </Button>
         </div>
+      )}
+
+      {!loading && !albumLoading && collections.length > 0 && (
+        <p className="mb-4 text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">{completeCount}</span> de {collections.length} colecciones
+          completas
+          {claimableCount > 0 && (
+            <>
+              {" · "}
+              <span className="font-semibold text-primary">
+                {claimableCount === 1
+                  ? "tenés 1 recompensa para reclamar"
+                  : `tenés ${claimableCount} recompensas para reclamar`}
+              </span>
+            </>
+          )}
+        </p>
       )}
 
       {loading || albumLoading ? (

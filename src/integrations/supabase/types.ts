@@ -1,3 +1,6 @@
+Need to install the following packages:
+supabase@3.6.0
+Ok to proceed? (y) 
 export type Json =
   | string
   | number
@@ -216,6 +219,7 @@ export type Database = {
         Row: {
           cards: number
           event_chance: number
+          guaranteed_mythic: boolean
           guaranteed_rare: boolean
           outcome: string
           w_common: number
@@ -228,6 +232,7 @@ export type Database = {
         Insert: {
           cards: number
           event_chance?: number
+          guaranteed_mythic?: boolean
           guaranteed_rare?: boolean
           outcome: string
           w_common?: number
@@ -239,6 +244,7 @@ export type Database = {
         Update: {
           cards?: number
           event_chance?: number
+          guaranteed_mythic?: boolean
           guaranteed_rare?: boolean
           outcome?: string
           w_common?: number

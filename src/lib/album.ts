@@ -138,6 +138,25 @@ export function statStr(stats: Record<string, unknown>, key: string): string | n
   return typeof value === "string" ? value : null;
 }
 
+export function statBool(stats: Record<string, unknown>, key: string): boolean | null {
+  const value = stats[key];
+  return typeof value === "boolean" ? value : null;
+}
+
+// Las cartas de edición especial (ej. Navidad 2026) llevan un dato "edition" en sus stats.
+export function cardEdition(stats: Record<string, unknown>): string | null {
+  const value = statStr(stats, "edition")?.trim();
+  return value ? value : null;
+}
+
+// "navidad2026" -> "Navidad 2026"
+export function editionLabel(edition: string): string {
+  const match = /^([a-z_]+?)_?(\d{4})$/.exec(edition);
+  const name = (match?.[1] ?? edition).replace(/_/g, " ");
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  return match?.[2] ? `${label} ${match[2]}` : label;
+}
+
 // Dirección de la imagen de una carta. Las imágenes viven en /public/cards.
 // - Si la carta tiene "image" (en stats), se usa ese archivo.
 // - Piloto sin "image": "<id del piloto>.png" (por ejemplo piastri.png).

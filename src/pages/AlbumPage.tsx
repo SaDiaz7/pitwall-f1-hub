@@ -3,14 +3,22 @@ import { Link } from "@tanstack/react-router";
 import { AnimatedBar } from "@/components/AnimatedBar";
 import { CardModal } from "@/components/CardModal";
 import { PageHeader } from "@/components/PageHeader";
-import { CardBack, EmptySlot, StickerCard } from "@/components/StickerCard";
+import { EmptySlot, StickerCard } from "@/components/StickerCard";
 import { useAlbum } from "@/hooks/useAlbum";
-import { KIND_LABELS, KIND_ORDER, type AlbumEntry, type CardKind } from "@/lib/album";
+import {
+  KIND_LABELS,
+  KIND_ORDER,
+  cardEdition,
+  editionLabel,
+  statBool,
+  type AlbumEntry,
+  type CardKind,
+} from "@/lib/album";
 import { cn } from "@/lib/utils";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { AlbumNav } from "@/components/AlbumNav";
 
-type KindFilter = "all" | CardKind;
+type KindFilter = "all" | "event" | CardKind;
 type ModeFilter = "all" | "owned" | "missing" | "duplicates" | "foil";
 
 const MODES: { value: ModeFilter; label: string }[] = [
@@ -33,6 +41,11 @@ const KIND_PLURAL: Record<CardKind, string> = {
 
 const owned = (entry: AlbumEntry) => entry.quantity + entry.foil_quantity > 0;
 const total = (entry: AlbumEntry) => entry.quantity + entry.foil_quantity;
+const isEvent = (entry: AlbumEntry) => cardEdition(entry.stats) !== null;
+
+// La edición está cerrada cuando la base avisa que ya terminó su ventana (edition_open = false).
+const isClosed = (entries: AlbumEntry[]) =>
+  entries.length > 0 && entries.every((entry) => statBool(entry.stats, "edition_open") === false);
 
 function Pill({
   active,
@@ -67,6 +80,29 @@ function Summary({ label, value, index }: { label: string; value: string; index:
   );
 }
 
+function CardGrid({ items, onSelect }: { items: AlbumEntry[]; onSelect: (entry: AlbumEntry) => void }) {
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] gap-3">
+      {items.map((entry, index) => (
+        <li key={entry.card_id} className="fade-up" style={{ "--i": Math.min(index, 10) } as CSSProperties}>
+          {owned(entry) ? (
+            <button
+              type="button"
+              onClick={() => onSelect(entry)}
+              aria-label={`${entry.name}, ${KIND_LABELS[entry.kind]}`}
+              className="block w-full rounded-[7%] transition-transform hover:-translate-y-1 active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+            >
+              <StickerCard card={entry} foil={entry.foil_quantity > 0} quantity={total(entry)} />
+            </button>
+          ) : (
+            <EmptySlot number={entry.number} kind={entry.kind} rarity={entry.rarity} />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function AlbumPage() {
   const { entries, loading, error } = useAlbum();
   const [kind, setKind] = useState<KindFilter>("all");
@@ -76,13 +112,17 @@ export function AlbumPage() {
   const [preview, setPreview] = useState(false);
   const [previewFoil, setPreviewFoil] = useState(false);
 
-  const ownedCount = entries.filter(owned).length;
+  // Las cartas de edición especial (Navidad, etc.) van aparte: no cuentan para completar el álbum principal.
+  const regular = entries.filter((entry) => !isEvent(entry));
+  const special = entries.filter(isEvent);
+
+  const ownedCount = regular.filter(owned).length;
   const duplicates = entries.reduce((sum, entry) => sum + Math.max(0, total(entry) - 1), 0);
   const foils = entries.filter((entry) => entry.foil_quantity > 0).length;
   const legendaries = entries.filter(
     (entry) => (entry.rarity === "legendary" || entry.rarity === "mythic") && owned(entry),
   ).length;
-  const percent = entries.length > 0 ? Math.round((ownedCount / entries.length) * 100) : 0;
+  const percent = regular.length > 0 ? Math.round((ownedCount / regular.length) * 100) : 0;
 
   // Vista previa de admin: muestra todas las cartas como si las tuvieras (no se guarda nada).
   const shown = preview
@@ -94,7 +134,6 @@ export function AlbumPage() {
     : entries;
 
   const visible = shown.filter((entry) => {
-    if (kind !== "all" && entry.kind !== kind) return false;
     if (mode === "owned") return owned(entry);
     if (mode === "missing") return !owned(entry);
     if (mode === "duplicates") return total(entry) > 1;
@@ -103,11 +142,30 @@ export function AlbumPage() {
   });
 
   // Cartas agrupadas por categoría (en el orden de KIND_ORDER) para separar el álbum en secciones.
-  const groups = KIND_ORDER.map((value) => ({
-    kind: value,
-    items: visible.filter((entry) => entry.kind === value),
-    all: entries.filter((entry) => entry.kind === value),
-  })).filter((group) => group.items.length > 0);
+  const groups = KIND_ORDER.filter((value) => kind === "all" || kind === value)
+    .map((value) => ({
+      kind: value,
+      items: visible.filter((entry) => !isEvent(entry) && entry.kind === value),
+      all: regular.filter((entry) => entry.kind === value),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  // Ediciones especiales: una sección por edición, arriba de todo.
+  const specialVisible = kind === "all" || kind === "event" ? visible.filter(isEvent) : [];
+  const editions = [
+    ...new Set(special.map((entry) => cardEdition(entry.stats)).filter((value): value is string => value !== null)),
+  ];
+  const editionGroups = editions
+    .map((edition) => ({
+      edition,
+      items: specialVisible.filter((entry) => cardEdition(entry.stats) === edition),
+      all: special.filter((entry) => cardEdition(entry.stats) === edition),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const specialOwned = special.filter(owned).length;
+  const specialCount = isClosed(special) ? String(specialOwned) : `${specialOwned}/${special.length}`;
+  const eventPillLabel = editions.length === 1 && editions[0] ? editionLabel(editions[0]) : "Ediciones especiales";
 
   return (
     <>
@@ -137,7 +195,7 @@ export function AlbumPage() {
               <div className="flex items-baseline justify-between gap-3">
                 <p className="font-display text-3xl font-bold tabular-nums">
                   {ownedCount}
-                  <span className="text-lg text-muted-foreground"> / {entries.length}</span>
+                  <span className="text-lg text-muted-foreground"> / {regular.length}</span>
                 </p>
                 <p className="text-sm font-semibold text-muted-foreground">{percent}% completo</p>
               </div>
@@ -150,7 +208,7 @@ export function AlbumPage() {
               <Summary index={3} label="Legendarias y Míticas" value={String(legendaries)} />
             </div>
 
-            {ownedCount === 0 && (
+            {ownedCount === 0 && specialOwned === 0 && (
               <p className="text-sm text-muted-foreground">
                 Todavía no tenés cartas. Jugá el{" "}
                 <Link to="/juego" className="font-semibold text-primary hover:underline">
@@ -179,10 +237,15 @@ export function AlbumPage() {
           <div className="space-y-2">
             <div className="flex flex-wrap gap-2">
               <Pill active={kind === "all"} onClick={() => setKind("all")}>
-                Todas {ownedCount}/{entries.length}
+                Todas {ownedCount}/{regular.length}
               </Pill>
+              {special.length > 0 && (
+                <Pill active={kind === "event"} onClick={() => setKind("event")}>
+                  ❄ {eventPillLabel} {specialCount}
+                </Pill>
+              )}
               {KIND_ORDER.map((value) => {
-                const ofKind = entries.filter((entry) => entry.kind === value);
+                const ofKind = regular.filter((entry) => entry.kind === value);
                 return (
                   <Pill key={value} active={kind === value} onClick={() => setKind(value)}>
                     {KIND_PLURAL[value]} {ofKind.filter(owned).length}/{ofKind.length}
@@ -199,12 +262,39 @@ export function AlbumPage() {
             </div>
           </div>
 
-          {visible.length === 0 ? (
+          {editionGroups.length === 0 && groups.length === 0 ? (
             <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
               No hay cartas con ese filtro todavía.
             </p>
           ) : (
             <div className="space-y-10">
+              {editionGroups.map((group) => {
+                const closed = isClosed(group.all);
+                const ownedInEdition = group.all.filter(owned).length;
+                return (
+                  <section
+                    key={group.edition}
+                    aria-label={editionLabel(group.edition)}
+                    className="fade-up space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 md:p-5"
+                  >
+                    <div className="space-y-1 border-b pb-2">
+                      <div className="flex items-baseline gap-3">
+                        <h2 className="font-display text-2xl font-bold uppercase">❄ {editionLabel(group.edition)}</h2>
+                        <span className="text-sm font-semibold tabular-nums text-muted-foreground">
+                          {closed ? ownedInEdition : `${ownedInEdition}/${group.all.length}`}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {closed
+                          ? "Edición finalizada: ya no sale en los sobres. Estas cartas son tuyas para siempre."
+                          : "Edición limitada: sale en tus sobres solo mientras dure el evento."}
+                      </p>
+                    </div>
+                    <CardGrid items={group.items} onSelect={setSelected} />
+                  </section>
+                );
+              })}
+
               {groups.map((group, groupIndex) => (
                 <section key={group.kind} aria-label={KIND_PLURAL[group.kind]} className="space-y-4">
                   <div
@@ -217,32 +307,7 @@ export function AlbumPage() {
                     </span>
                   </div>
 
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] gap-3">
-                    {group.items.map((entry, index) => (
-                      <li
-                        key={entry.card_id}
-                        className="fade-up"
-                        style={{ "--i": Math.min(index, 10) } as CSSProperties}
-                      >
-                        {owned(entry) ? (
-                          <button
-                            type="button"
-                            onClick={() => setSelected(entry)}
-                            aria-label={`${entry.name}, ${KIND_LABELS[entry.kind]}`}
-                            className="block w-full rounded-[7%] transition-transform hover:-translate-y-1 active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
-                          >
-                            <StickerCard
-                              card={entry}
-                              foil={entry.foil_quantity > 0}
-                              quantity={total(entry)}
-                            />
-                          </button>
-                        ) : (
-                          <EmptySlot number={entry.number} kind={entry.kind} rarity={entry.rarity} />
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                  <CardGrid items={group.items} onSelect={setSelected} />
                 </section>
               ))}
             </div>
@@ -250,12 +315,7 @@ export function AlbumPage() {
         </div>
       )}
 
-      {selected && (
-        <CardModal
-          entry={selected}
-          onClose={() => setSelected(null)}
-        />
-      )}
+      {selected && <CardModal entry={selected} onClose={() => setSelected(null)} />}
     </>
   );
 }

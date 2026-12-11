@@ -4,7 +4,7 @@ import { StickerCard } from "@/components/StickerCard";
 import { Button } from "@/components/ui/button";
 import { useAlbum } from "@/hooks/useAlbum";
 import { supabase } from "@/integrations/supabase/client";
-import { KIND_LABELS, KIND_ORDER, RARITY_RANK, type CardKind } from "@/lib/album";
+import { KIND_LABELS, KIND_ORDER, RARITY_RANK, cardEdition, type CardKind } from "@/lib/album";
 import { cn } from "@/lib/utils";
 
 const MAX = 6;
@@ -27,7 +27,7 @@ export function ShowcasePicker({
   const { entries, loading } = useAlbum();
 
   const [selected, setSelected] = useState<string[]>(initial);
-  const [kind, setKind] = useState<CardKind | "all">("all");
+  const [kind, setKind] = useState<CardKind | "all" | "event">("all");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,10 +36,19 @@ export function ShowcasePicker({
   const visible = useMemo(
     () =>
       owned
-        .filter((entry) => kind === "all" || entry.kind === kind)
+        .filter(
+          (entry) =>
+            kind === "all" || (kind === "event" ? cardEdition(entry.stats) !== null : entry.kind === kind),
+        )
         .sort((a, b) => RARITY_RANK[a.rarity] - RARITY_RANK[b.rarity] || a.name.localeCompare(b.name, "es")),
     [owned, kind],
   );
+
+  // El filtro de edición especial solo aparece si tenés alguna carta de ese tipo.
+  const hasEvent = useMemo(() => owned.some((entry) => cardEdition(entry.stats) !== null), [owned]);
+  const filters: ("all" | "event" | CardKind)[] = hasEvent
+    ? ["all", "event", ...KIND_ORDER]
+    : ["all", ...KIND_ORDER];
 
   const toggle = (id: string) => {
     setError(null);
@@ -81,7 +90,12 @@ export function ShowcasePicker({
   return (
     <div className="fade-up mt-4 space-y-4 rounded-xl border bg-secondary/20 p-4">
       <div>
-        <h3 className="font-display text-lg font-bold uppercase">Tus cartas destacadas</h3>
+        <h3 className="flex items-baseline gap-2 font-display text-lg font-bold uppercase">
+          Tus cartas destacadas
+          <span className="text-sm font-semibold tabular-nums text-muted-foreground">
+            {selected.length}/{MAX}
+          </span>
+        </h3>
         <p className="text-xs text-muted-foreground">
           Elegí hasta 6. Se muestran primero y en este orden. Si elegís menos, se completa con tus cartas más raras.
         </p>
@@ -138,7 +152,7 @@ export function ShowcasePicker({
       </ol>
 
       <div className="flex flex-wrap gap-2">
-        {(["all", ...KIND_ORDER] as const).map((option) => (
+        {filters.map((option) => (
           <button
             key={option}
             type="button"
@@ -151,7 +165,7 @@ export function ShowcasePicker({
                 : "bg-secondary/40 text-muted-foreground hover:text-foreground",
             )}
           >
-            {option === "all" ? "Todas" : KIND_LABELS[option]}
+            {option === "all" ? "Todas" : option === "event" ? "❄ Edición especial" : KIND_LABELS[option]}
           </button>
         ))}
       </div>
