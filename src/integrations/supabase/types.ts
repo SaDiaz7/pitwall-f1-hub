@@ -1,6 +1,3 @@
-Need to install the following packages:
-supabase@3.6.0
-Ok to proceed? (y) 
 export type Json =
   | string
   | number
@@ -171,6 +168,7 @@ export type Database = {
           ends_on: string
           label: string
           starts_on: string
+          streak_from: string | null
         }
         ComputedFields: never
         Insert: {
@@ -178,14 +176,52 @@ export type Database = {
           ends_on: string
           label: string
           starts_on: string
+          streak_from?: string | null
         }
         Update: {
           edition?: string
           ends_on?: string
           label?: string
           starts_on?: string
+          streak_from?: string | null
         }
         Relationships: []
+      }
+      album_event_streak_claims: {
+        Row: {
+          cards: NonNullable<Json>
+          claim_n: number
+          created_at: string
+          edition: string
+          streak_end: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cards: NonNullable<Json>
+          claim_n: number
+          created_at?: string
+          edition: string
+          streak_end: string
+          user_id: string
+        }
+        Update: {
+          cards?: NonNullable<Json>
+          claim_n?: number
+          created_at?: string
+          edition?: string
+          streak_end?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "album_event_streak_claims_edition_fkey"
+            columns: ["edition"]
+            isOneToOne: false
+            referencedRelation: "album_editions"
+            referencedColumns: ["edition"]
+          },
+        ]
       }
       album_pack_claims: {
         Row: {
@@ -1656,8 +1692,23 @@ export type Database = {
         Returns: Json
       }
       album_claim_collection: { Args: { p_collection: string }; Returns: Json }
+      album_claim_event_streak: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       album_draw_cards: {
         Args: { p_extra: number; p_outcome: string; p_user: string }
+        Returns: Json
+      }
+      album_event_streak_calc: {
+        Args: { p_edition: string; p_user: string }
+        Returns: {
+          last_day: string
+          streak: number
+        }[]
+      }
+      album_event_streak_status: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       album_free_pack_today: { Args: Record<PropertyKey, never>; Returns: Json }
