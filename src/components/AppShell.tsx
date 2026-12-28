@@ -5,7 +5,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronDown,
-  Ellipsis,
+  UserRound,
   Flag,
   Gauge,
   Gift,
@@ -158,6 +158,8 @@ function NavEntry({
   );
 }
 
+type SheetKey = (typeof navGroups)[number]["key"];
+
 export function AppShell() {
   const { session, loading } = useSession();
   const { profile, loading: profileLoading, save: saveProfile } = useProfile();
@@ -170,7 +172,7 @@ export function AppShell() {
   });
 
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [sheet, setSheet] = useState<SheetKey | null>(null);
 
   const guest = !session;
 
@@ -207,9 +209,9 @@ export function AppShell() {
     }
   }, [loading, session, publicPath, navigate]);
 
-  // El menú "Más" del celular se cierra al cambiar de página.
+  // El panel del celular se cierra al cambiar de página.
   useEffect(() => {
-    setMoreOpen(false);
+    setSheet(null);
   }, [pathname]);
 
   // Si la persona venía de un link de invitación, la une a la liga apenas entra.
@@ -276,8 +278,12 @@ export function AppShell() {
     </div>
   );
 
-  const renderGroups = (options: { expandAll: boolean; onNavigate?: (() => void) | undefined }) =>
-    navGroups.map((group) => {
+  const renderGroups = (options: {
+    expandAll: boolean;
+    only?: SheetKey;
+    onNavigate?: (() => void) | undefined;
+  }) =>
+    navGroups.filter((group) => !options.only || group.key === options.only).map((group) => {
       const all: readonly NavItem[] = group.items;
       const items = all.filter((item) => !(guest && GUEST_HIDDEN.has(item.to)));
       if (items.length === 0) return null;
@@ -320,13 +326,22 @@ export function AppShell() {
       );
     });
 
-  // Pestañas fijas de la barra de abajo en el celular.
-  const tabPaths = session
-    ? ["/inicio", "/calendario", "/predicciones", "/ranking"]
-    : ["/inicio", "/calendario", "/campeonato", "/fondos"];
-  const tabs = tabPaths
-    .map((to) => navItems.find((item) => item.to === to))
-    .filter((item): item is NavItem => item !== undefined);
+  // Secciones de la barra flotante del celular. Cada una abre su grupo del menú.
+  const sections: { key: SheetKey; label: string; icon: typeof Home }[] = [
+    { key: "juego", label: "Jugar", icon: Puzzle },
+    { key: "temporada", label: "Temporada", icon: Flag },
+    { key: "comunidad", label: "Comunidad", icon: Users },
+    { key: "espacio", label: "Perfil", icon: UserRound },
+  ];
+  const activeGroup = navGroups.find((group) => {
+    const items: readonly NavItem[] = group.items;
+    return items.some((item) => isActive(pathname, item.to));
+  })?.key;
+  const tabClass = (selected: boolean) =>
+    cn(
+      "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-full py-2 text-[10px] font-semibold transition active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
+      selected ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+    );
 
   return (
     <div className="min-h-screen md:flex">
@@ -363,7 +378,7 @@ export function AppShell() {
         </header>
         <main
           data-navigating={navigating ? "true" : "false"}
-          className="nav-dim mx-auto w-full max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pb-10 md:pt-10 2xl:max-w-[1500px]"
+          className="nav-dim mx-auto w-full max-w-7xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:px-8 md:pb-10 md:pt-10 2xl:max-w-[1500px]"
         >
           {blocked ? (
             <p className="text-sm text-muted-foreground">Cargando…</p>
@@ -375,47 +390,39 @@ export function AppShell() {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-sidebar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {tabs.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className={cn(
-              "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold",
-              isActive(pathname, to) ? "text-primary" : "text-muted-foreground",
-            )}
+      <nav
+        aria-label="Secciones"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex gap-1 rounded-full border bg-sidebar/95 p-1.5 shadow-2xl backdrop-blur md:hidden"
+      >
+        <Link to="/inicio" className={tabClass(!sheet && isActive(pathname, "/inicio"))}>
+          <Home className="h-5 w-5" />
+          Inicio
+        </Link>
+        {sections.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setSheet(key)}
+            aria-expanded={sheet === key}
+            className={tabClass(sheet ? sheet === key : activeGroup === key)}
           >
             <Icon className="h-5 w-5" />
             {label}
-          </Link>
+          </button>
         ))}
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          className="flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground"
-        >
-          <Ellipsis className="h-5 w-5" />
-          Más
-        </button>
       </nav>
 
-      {moreOpen && (
+      {sheet && (
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menú">
           <button
             type="button"
             aria-label="Cerrar menú"
             className="absolute inset-0 bg-black/70"
-            onClick={() => setMoreOpen(false)}
+            onClick={() => setSheet(null)}
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[80vh] space-y-3 overflow-y-auto rounded-t-2xl border-t bg-sidebar p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            <NavEntry
-              item={inicio}
-              locked={false}
-              active={isActive(pathname, "/inicio")}
-              onNavigate={() => setMoreOpen(false)}
-            />
-            {renderGroups({ expandAll: true, onNavigate: () => setMoreOpen(false) })}
-            <div className="pt-3">{authBox}</div>
+          <div className="fade-up absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-h-[75vh] space-y-3 overflow-y-auto rounded-3xl border bg-sidebar p-4">
+            {renderGroups({ expandAll: true, only: sheet, onNavigate: () => setSheet(null) })}
+            {sheet === "espacio" && <div className="border-t pt-3">{authBox}</div>}
           </div>
         </div>
       )}
