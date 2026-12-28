@@ -88,11 +88,10 @@ export function DailyGameRankingCard() {
           <div className="mt-4 border-t pt-3 text-sm">
             {!userId ? (
               <p className="text-muted-foreground">
-                Jugá sin cuenta y{" "}
                 <Link to="/registro" className="font-semibold text-primary hover:underline">
-                  creá una
+                  Creá una cuenta
                 </Link>{" "}
-                para competir en el ranking semanal.
+                para jugar y competir en el ranking semanal.
               </p>
             ) : myRow && myIndex >= 3 ? (
               <p>
@@ -100,7 +99,7 @@ export function DailyGameRankingCard() {
                 <span className="tabular-nums">{myRow.total_points} pts</span>
               </p>
             ) : !myRow ? (
-              <p className="text-muted-foreground">Todavía no sumaste esta semana. ¡Jugá el circuito de hoy!</p>
+              <p className="text-muted-foreground">Todavía no sumaste esta semana. ¡Jugá el juego de hoy!</p>
             ) : (
               <p className="text-muted-foreground">¡Estás en el podio de la semana!</p>
             )}

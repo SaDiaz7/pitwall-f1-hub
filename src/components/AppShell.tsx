@@ -344,8 +344,8 @@ export function AppShell() {
       </aside>
 
       <div className="flex-1">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/85 px-4 py-3 backdrop-blur md:hidden">
-          <Logo to="/inicio" />
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/85 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur md:hidden">          
+        <Logo to="/inicio" />
           {session ? (
             <button
               type="button"
