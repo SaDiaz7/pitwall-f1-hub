@@ -171,7 +171,6 @@ export function AppShell() {
     select: (state) => state.resolvedLocation?.pathname ?? state.location.pathname,
   });
 
-  const [open, setOpen] = useState<Record<string, boolean>>({});
   const [sheet, setSheet] = useState<SheetKey | null>(null);
 
   const guest = !session;
@@ -213,6 +212,14 @@ export function AppShell() {
   useEffect(() => {
     setSheet(null);
   }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSheet(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Si la persona venía de un link de invitación, la une a la liga apenas entra.
   const inviteHandled = useRef(false);
@@ -278,54 +285,32 @@ export function AppShell() {
     </div>
   );
 
-  const renderGroups = (options: {
-    expandAll: boolean;
-    only?: SheetKey;
-    onNavigate?: (() => void) | undefined;
-  }) =>
-    navGroups.filter((group) => !options.only || group.key === options.only).map((group) => {
-      const all: readonly NavItem[] = group.items;
-      const items = all.filter((item) => !(guest && GUEST_HIDDEN.has(item.to)));
-      if (items.length === 0) return null;
+  const renderGroup = (key: SheetKey) => {
+    const group = navGroups.find((entry) => entry.key === key);
+    if (!group) return null;
+    const all: readonly NavItem[] = group.items;
 
-      const hasActive = items.some((item) => isActive(pathname, item.to));
-      const expanded = options.expandAll || (open[group.key] ?? hasActive);
-
-      return (
-        <div key={group.key} className="mt-2">
-          {options.expandAll ? (
-            <p className="px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground/80">
-              {group.label}
-            </p>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setOpen((current) => ({ ...current, [group.key]: !expanded }))}
-              aria-expanded={expanded}
-              className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground/80 transition-colors hover:text-foreground"
-            >
-              {group.label}
-              <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")} />
-            </button>
-          )}
-
-          {expanded && (
-            <div className="mt-1 flex flex-col gap-1">
-              {items.map((item) => (
-                <NavEntry
-                  key={item.to}
-                  item={item}
-                  locked={guest && !item.public}
-                  active={isActive(pathname, item.to)}
-                  onNavigate={options.onNavigate}
-                />
-              ))}
-            </div>
-          )}
+    return (
+      <div>
+        <p className="px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground/80">
+          {group.label}
+        </p>
+        <div className="mt-1 flex flex-col gap-1">
+          {all
+            .filter((item) => !(guest && GUEST_HIDDEN.has(item.to)))
+            .map((item) => (
+              <NavEntry
+                key={item.to}
+                item={item}
+                locked={guest && !item.public}
+                active={isActive(pathname, item.to)}
+                onNavigate={() => setSheet(null)}
+              />
+            ))}
         </div>
-      );
-    });
-
+      </div>
+    );
+  };
   // Secciones de la barra flotante del celular. Cada una abre su grupo del menú.
   const sections: { key: SheetKey; label: string; icon: typeof Home }[] = [
     { key: "juego", label: "Jugar", icon: Puzzle },
@@ -343,20 +328,70 @@ export function AppShell() {
       selected ? "bg-primary text-primary-foreground" : "text-muted-foreground",
     );
 
+  const topClass = (selected: boolean) =>
+    cn(
+      "flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
+      selected ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+    );
+
   return (
-    <div className="min-h-screen md:flex">
+    <div className="min-h-screen">
       <NavProgress />
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r bg-sidebar p-5 md:flex">
-        <Logo to="/inicio" />
-        <nav className="mt-8 flex flex-col gap-1">
-          <NavEntry item={inicio} locked={false} active={isActive(pathname, "/inicio")} />
-          {renderGroups({ expandAll: false })}
-        </nav>
-        <div className="mt-auto space-y-3 pt-6">
-          {authBox}
-          <div className="h-2 rounded-full racing-stripe opacity-40" />
+      {sheet && (
+        <button
+          type="button"
+          aria-label="Cerrar menú"
+          tabIndex={-1}
+          className="fixed inset-0 z-20 hidden cursor-default md:block"
+          onClick={() => setSheet(null)}
+        />
+      )}
+      <header className="sticky top-0 z-30 hidden border-b bg-sidebar/95 backdrop-blur md:block">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-8 py-3 2xl:max-w-[1500px]">
+          <Logo to="/inicio" />
+          <nav aria-label="Secciones" className="ml-4 flex flex-1 items-center gap-1">
+            <Link
+              to="/inicio"
+              onClick={() => setSheet(null)}
+              className={topClass(!sheet && isActive(pathname, "/inicio"))}
+            >
+              Inicio
+            </Link>
+            {sections.map(({ key, label }) => (
+              <div key={key} className={cn("relative", key === "espacio" && "ml-auto")}>
+                <button
+                  type="button"
+                  onClick={() => setSheet(sheet === key ? null : key)}
+                  aria-expanded={sheet === key}
+                  className={topClass(sheet ? sheet === key : activeGroup === key)}
+                >
+                  {label}
+                  <ChevronDown className={cn("h-4 w-4 transition-transform", sheet === key && "rotate-180")} />
+                </button>
+                {sheet === key && (
+                  <div
+                    className={cn(
+                      "fade-up absolute top-full mt-2 max-h-[75vh] w-64 overflow-y-auto rounded-2xl border bg-sidebar p-2 shadow-2xl",
+                      key === "espacio" ? "right-0" : "left-0",
+                    )}
+                  >
+                    {renderGroup(key)}
+                    {key === "espacio" && <div className="mt-2 border-t pt-3">{authBox}</div>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </nav>
+          {guest && !loading && (
+            <Link
+              to="/registro"
+              className="rounded-full bg-gradient-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-transform active:scale-95"
+            >
+              Crear cuenta
+            </Link>
+          )}
         </div>
-      </aside>
+      </header>
 
       <div className="flex-1">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/85 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur md:hidden">          
@@ -421,7 +456,7 @@ export function AppShell() {
             onClick={() => setSheet(null)}
           />
           <div className="fade-up absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-h-[75vh] space-y-3 overflow-y-auto rounded-3xl border bg-sidebar p-4">
-            {renderGroups({ expandAll: true, only: sheet, onNavigate: () => setSheet(null) })}
+            {renderGroup(sheet)}
             {sheet === "espacio" && <div className="border-t pt-3">{authBox}</div>}
           </div>
         </div>
