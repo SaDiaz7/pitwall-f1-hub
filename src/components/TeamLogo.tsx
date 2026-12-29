@@ -1,8 +1,18 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { getInitials } from "@/hooks/useProfile";
 import { cn } from "@/lib/utils";
 
-export function TeamLogo({ id, name, className }: { id: string; name: string; className?: string }) {
+export function TeamLogo({
+  id,
+  name,
+  className,
+  fallback,
+}: {
+  id: string;
+  name: string;
+  className?: string;
+  fallback?: ReactNode;
+}) {
   const [failed, setFailed] = useState(false);
   // "mclaren-ford" o "McLaren/Ford" usan el logo de McLaren.
   const base = id.split(/[-/]/)[0] ?? id;
@@ -15,12 +25,11 @@ export function TeamLogo({ id, name, className }: { id: string; name: string; cl
       )}
     >
       {failed ? (
-        getInitials(name)
+        (fallback ?? getInitials(name))
       ) : (
         <img
           src={`/logos/teams/${base}.png`}
           alt=""
-          loading="lazy"
           onError={() => setFailed(true)}
           className="h-full w-full object-contain p-2"
         />

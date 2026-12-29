@@ -37,3 +37,4 @@ dist-ssr
 .env.example
 
 scripts/.hl-cache.json
+scripts/.career-cache.json

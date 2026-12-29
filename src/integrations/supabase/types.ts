@@ -1,3 +1,6 @@
+Need to install the following packages:
+supabase@3.8.0
+Ok to proceed? (y) 
 export type Json =
   | string
   | number
@@ -423,6 +426,70 @@ export type Database = {
           },
         ]
       }
+      arcade_daily: {
+        Row: {
+          answer_id: string
+          difficulty: string
+          game: string
+          play_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer_id: string
+          difficulty: string
+          game: string
+          play_date: string
+        }
+        Update: {
+          answer_id?: string
+          difficulty?: string
+          game?: string
+          play_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arcade_daily_answer_id_fkey"
+            columns: ["answer_id"]
+            isOneToOne: false
+            referencedRelation: "career_drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arcade_plays: {
+        Row: {
+          difficulty: string
+          finished: boolean
+          finished_at: string | null
+          game: string
+          guesses: string[]
+          play_date: string
+          solved: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          difficulty: string
+          finished?: boolean
+          finished_at?: string | null
+          game: string
+          guesses?: string[]
+          play_date: string
+          solved?: boolean
+          user_id: string
+        }
+        Update: {
+          difficulty?: string
+          finished?: boolean
+          finished_at?: string | null
+          game?: string
+          guesses?: string[]
+          play_date?: string
+          solved?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       bingo_cells: {
         Row: {
           marked: boolean
@@ -453,6 +520,64 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      career_drivers: {
+        Row: {
+          birth_year: number | null
+          family_name: string
+          id: string
+          name: string
+          nationality: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          birth_year?: number | null
+          family_name: string
+          id: string
+          name: string
+          nationality?: string | null
+        }
+        Update: {
+          birth_year?: number | null
+          family_name?: string
+          id?: string
+          name?: string
+          nationality?: string | null
+        }
+        Relationships: []
+      }
+      career_stints: {
+        Row: {
+          driver_id: string
+          rounds: number[]
+          season: number
+          team_id: string
+          team_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          driver_id: string
+          rounds: number[]
+          season: number
+          team_id: string
+          team_name: string
+        }
+        Update: {
+          driver_id?: string
+          rounds?: number[]
+          season?: number
+          team_id?: string
+          team_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "career_stints_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "career_drivers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       circuit_facts: {
         Row: {
@@ -1797,6 +1922,19 @@ export type Database = {
         Returns: number
       }
       all_distinct: { Args: { items: string[] }; Returns: boolean }
+      arcade_drivers: { Args: Record<PropertyKey, never>; Returns: Json }
+      arcade_guess: { Args: { p_game: string; p_guess: string }; Returns: Json }
+      arcade_path: { Args: { p_driver: string }; Returns: Json }
+      arcade_pick: {
+        Args: { p_difficulty: string; p_game: string }
+        Returns: string
+      }
+      arcade_signature: { Args: { p_driver: string }; Returns: string }
+      arcade_start: {
+        Args: { p_difficulty: string; p_game: string }
+        Returns: Json
+      }
+      arcade_state: { Args: { p_game: string }; Returns: Json }
       award_trophies: { Args: { p_season: number }; Returns: number }
       bonus_points: { Args: { answers: Json; results: Json }; Returns: number }
       challenge_has_started: {
