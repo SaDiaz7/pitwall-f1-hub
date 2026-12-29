@@ -607,3 +607,15 @@
     transform: translate3d(0, var(--y, 0cqw), 0);
   }
 }
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 0% 0%, rgb(225 6 0 / 0.16), transparent 70%),
+    radial-gradient(50rem 40rem at 100% 45%, rgb(109 40 217 / 0.13), transparent 70%),
+    radial-gradient(50rem 35rem at 20% 100%, rgb(39 244 210 / 0.07), transparent 70%);
+}

@@ -4,12 +4,15 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { TeamStripe } from "@/components/TeamStripe";
 import type { DriverPhoto } from "@/lib/f1";
 import { cn } from "@/lib/utils";
+import { TeamLogo } from "@/components/TeamLogo";
+import { DriverNumber } from "@/components/DriverNumber";
 
 export interface StandingRow {
   id: string;
   name: string;
   team?: string | undefined;
   teamId?: string | undefined;
+  number?: number | string | null | undefined;
   points: number;
   wins: number;
 }
@@ -21,6 +24,7 @@ interface StandingsTableProps {
   driverLinks?: boolean;
   // Si se pasa, cada fila muestra la foto del piloto (o sus iniciales).
   photos?: Record<string, DriverPhoto | null> | undefined;
+  teamLogos?: boolean;
   // Si se pasan las dos, la tabla muestra la columna de la estrella.
   isFavorite?: (id: string) => boolean;
   onToggleFavorite?: (id: string) => void;
@@ -31,6 +35,7 @@ export function StandingsTable({
   showTeam = true,
   driverLinks = false,
   photos,
+  teamLogos = false,
   isFavorite,
   onToggleFavorite,
 }: StandingsTableProps) {
@@ -66,8 +71,9 @@ export function StandingsTable({
                 <div className="flex items-center gap-3">
                   <TeamStripe teamId={r.teamId ?? r.id} teamName={r.team ?? r.name} className="h-9" />
                   {photos && <DriverAvatar name={r.name} photo={photos[r.id] ?? null} size="sm" zoom />}
+                  {teamLogos && <TeamLogo id={r.id} name={r.name} className="h-9 w-9 text-sm" />}                  
                   <div className="min-w-0">
-                    <div className="font-semibold">
+                    <div className="flex items-center gap-2 font-semibold">
                       {driverLinks ? (
                         <Link to="/piloto/$id" params={{ id: r.id }} className="hover:text-primary hover:underline">
                           {r.name}
@@ -75,6 +81,7 @@ export function StandingsTable({
                       ) : (
                         r.name
                       )}
+                      {r.number != null && <DriverNumber key={r.id} id={r.id} number={r.number} className="h-4" />}
                     </div>
                     {showTeam && <div className="text-xs text-muted-foreground sm:hidden">{r.team}</div>}
                   </div>

@@ -25,11 +25,16 @@ export function ChampionshipPage() {
   const navigate = useNavigate();
   const { isFavorite, toggle, error } = useFavorites();
   const teamFavorites = useFavoriteTeams();
-  const photos = useDriverPhotos(drivers.map((d) => ({ id: d.id, wikiUrl: d.wikiUrl })));
   const { session } = useSession();
 
   // Las estrellas solo tienen sentido en la temporada en curso.
   const isCurrent = season === undefined || season === CURRENT_YEAR;
+
+  const photos = useDriverPhotos(
+    drivers.map((d) => ({ id: d.id, wikiUrl: d.wikiUrl })),
+    { local: isCurrent },
+  );
+
   // Las estrellas de pilotos sirven en cualquier temporada (podés guardar pilotos históricos).
   // Las de equipos, solo en la temporada en curso.
   const showDriverStars = Boolean(session);
@@ -48,6 +53,7 @@ export function ChampionshipPage() {
     teamId: d.teamId,
     points: d.points,
     wins: d.wins,
+    number: isCurrent ? d.number : null,
   }));
 
   return (
@@ -121,6 +127,7 @@ export function ChampionshipPage() {
             <StandingsTable
               rows={teams}
               showTeam={false}
+              teamLogos
               {...(showTeamStars
                 ? { isFavorite: teamFavorites.isFavorite, onToggleFavorite: teamFavorites.toggle }
                 : {})}

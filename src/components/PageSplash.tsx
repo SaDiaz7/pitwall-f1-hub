@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { localDriverNumber } from "@/lib/driver-assets";
 
 // Tiene que ser un poco más que la duración de .splash en styles.css (1.6 s):
 // el CSS hace el fundido y esto saca el elemento de la página.
@@ -6,18 +7,50 @@ const REMOVE_AFTER_MS = 1700;
 
 const CELESTE = "#74acdf";
 
-type Variant = "pitwall" | "colapinto";
+// Pilotos cuya carga ya se mostró mientras la pestaña está abierta.
+const seenDrivers = new Set<string>();
 
-export function PageSplash({ variant = "pitwall" }: { variant?: Variant }) {
-  const [visible, setVisible] = useState(true);
+type Variant = "pitwall" | "colapinto" | "driver";
+
+interface SplashDriver {
+  id: string;
+  name: string;
+  number: number | string;
+  color: string;
+  local: boolean;
+}
+
+export function PageSplash({ variant = "pitwall", driver }: { variant?: Variant; driver?: SplashDriver }) {
+  const driverId = driver?.id;
+  const [visible, setVisible] = useState(() => !(driverId && seenDrivers.has(driverId)));
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setVisible(false), REMOVE_AFTER_MS);
+    const timer = window.setTimeout(() => {
+      if (driverId) seenDrivers.add(driverId);
+      setVisible(false);
+    }, REMOVE_AFTER_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [driverId]);
 
   if (!visible) return null;
+
+  const color = variant === "driver" ? (driver?.color ?? CELESTE) : CELESTE;
+  const image =
+    variant === "colapinto"
+      ? "/carga_colapinto43.png"
+      : driver?.local
+        ? localDriverNumber(driver.id)
+        : null;
+  const fallbackNumber = variant === "colapinto" ? 43 : driver?.number;
+  const name = variant === "colapinto" ? "Franco Colapinto" : driver?.name;
+
+  const stripe =
+    variant === "pitwall"
+      ? "repeating-linear-gradient(-45deg, var(--primary) 0 6px, transparent 6px 12px)"
+      : variant === "colapinto"
+        ? `linear-gradient(to bottom, ${CELESTE} 0 33.3%, #ffffff 33.3% 66.6%, ${CELESTE} 66.6%)`
+        : `repeating-linear-gradient(-45deg, ${color} 0 6px, transparent 6px 12px)`;
 
   return (
     <div
@@ -38,40 +71,30 @@ export function PageSplash({ variant = "pitwall" }: { variant?: Variant }) {
           </span>
         </div>
       ) : (
-        <div className="flex flex-col items-center">
-          {imageFailed ? (
-            <span
-              className="splash-pop font-display text-9xl font-bold italic leading-none md:text-[12rem]"
-              style={{ color: CELESTE }}
-            >
-              43
+        <div className="flex flex-col items-center text-center">
+          {!image || imageFailed ? (
+            <span className="splash-pop font-display text-9xl font-bold italic leading-none md:text-[12rem]" style={{ color }}>
+              {fallbackNumber}
             </span>
           ) : (
             <img
-              src="/carga_colapinto43.png"
+              src={image}
               alt=""
               decoding="async"
               onError={() => setImageFailed(true)}
-              className="splash-pop h-40 w-auto object-contain md:h-60"
+              className="splash-pop h-40 w-auto max-w-full object-contain md:h-60"
             />
           )}
           <p
             className="fade-up mt-3 font-display text-3xl font-bold uppercase italic tracking-wide md:text-5xl"
             style={{ "--i": 4 } as CSSProperties}
           >
-            Franco Colapinto
+            {name}
           </p>
         </div>
       )}
 
-      <div
-        className="splash-stripe mt-6 h-1.5 w-48 rounded-full md:w-72"
-        style={
-          variant === "pitwall"
-            ? { backgroundImage: "repeating-linear-gradient(-45deg, var(--primary) 0 6px, transparent 6px 12px)" }
-            : { backgroundImage: `linear-gradient(to bottom, ${CELESTE} 0 33.3%, #ffffff 33.3% 66.6%, ${CELESTE} 66.6%)` }
-        }
-      />
+      <div className="splash-stripe mt-6 h-1.5 w-48 rounded-full md:w-72" style={{ backgroundImage: stripe }} />
     </div>
   );
 }

@@ -8,6 +8,10 @@ import { getDriverSeasonStandings, type CareerSeason, type SeasonStanding } from
 import { DriverAvatar } from "@/components/DriverAvatar";
 import { TeamStripe } from "@/components/TeamStripe";
 import { useDriverPhotos } from "@/hooks/useDriverPhotos";
+import { DriverNumber } from "@/components/DriverNumber";
+import { PageSplash } from "@/components/PageSplash";
+import { getTeamColor } from "@/lib/team-colors";
+
 
 const route = getRouteApi("/_privado/piloto/$id");
 
@@ -109,7 +113,7 @@ export function DriverPage() {
   const { profile, seasons, totals } = detail;
   const { isFavorite, toggle } = useFavorites();
   const { session } = useSession();
-  const photos = useDriverPhotos([{ id: profile.id, wikiUrl: profile.wikiUrl }]);
+  const photos = useDriverPhotos([{ id: profile.id, wikiUrl: profile.wikiUrl }], { local: current !== null });
   const photo = photos[profile.id] ?? null;
 
   const [standings, setStandings] = useState<Record<number, SeasonStanding>>({});
@@ -173,6 +177,19 @@ export function DriverPage() {
 
   return (
     <>
+      {profile.number !== null && (
+        <PageSplash
+          key={profile.id}
+          variant={profile.id === "colapinto" ? "colapinto" : "driver"}
+          driver={{
+            id: profile.id,
+            name: profile.name,
+            number: profile.number,
+            color: getTeamColor(current?.driver.teamId, lastTeam),
+            local: current !== null,
+          }}
+        />
+      )}
       <Link
         to="/campeonato"
         className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
@@ -185,7 +202,15 @@ export function DriverPage() {
           <TeamStripe teamId={current?.driver.teamId} teamName={lastTeam} className="h-20" />
           <DriverAvatar name={profile.name} photo={photo} size="xl" zoom />
           {profile.number !== null && (
-            <span className="font-display text-5xl font-bold leading-none text-primary">{profile.number}</span>
+            <span className="text-5xl leading-none">
+              <DriverNumber
+                key={profile.id}
+                id={profile.id}
+                number={profile.number}
+                local={current !== null}
+                className="h-14 md:h-16"
+              />
+            </span>
           )}
           <div className="min-w-0">
             <h1 className="font-display text-3xl font-bold uppercase leading-tight md:text-4xl">{profile.name}</h1>
@@ -216,13 +241,30 @@ export function DriverPage() {
         )}
       </header>
 
-      {photo && (
+      {photo && photo.page && (
         <p className="-mt-3 mb-6 text-xs text-muted-foreground">
           Foto:{" "}
           <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline">
             Wikipedia
           </a>{" "}
         </p>
+      )}
+
+      {current && (
+        <div className="fade-up mb-6 flex items-center justify-center gap-4 md:gap-8">
+          <img
+            key={`helmet-${profile.id}`}
+            src={`/logos/helmets/${profile.id.replace(/^(max|arvid)_/, "")}.png`}
+            alt=""
+            className="h-24 w-auto shrink-0 object-contain md:h-40"
+          />
+          <img
+            key={`car-${current.driver.teamId}`}
+            src={`/logos/autos_pilotos/${current.driver.teamId}.png`}
+            alt=""
+            className="max-h-40 min-w-0 max-w-2xl flex-1 object-contain"
+          />
+        </div>
       )}
 
       {current && (

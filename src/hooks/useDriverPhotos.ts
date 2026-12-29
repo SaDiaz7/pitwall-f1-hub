@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getDriverPhotos, type DriverPhoto, type DriverPhotos } from "@/lib/f1";
+import { localDriverPhoto } from "@/lib/driver-assets";
 
 // Lo que ya se pidió queda en memoria mientras la pestaña está abierta.
 const clientCache = new Map<string, DriverPhoto | null>();
@@ -9,9 +10,10 @@ interface DriverRef {
   wikiUrl?: string | null | undefined;
 }
 
-export function useDriverPhotos(drivers: DriverRef[]): DriverPhotos {
+// local: false para temporadas viejas o pilotos que ya no corren (usa Wikipedia).
+export function useDriverPhotos(drivers: DriverRef[], { local = true }: { local?: boolean } = {}): DriverPhotos {
   const [photos, setPhotos] = useState<DriverPhotos>({});
-  const key = drivers.map((d) => d.id).join(",");
+  const key = `${local}:${drivers.map((d) => d.id).join(",")}`;
 
   useEffect(() => {
     let cancelled = false;
@@ -19,7 +21,9 @@ export function useDriverPhotos(drivers: DriverRef[]): DriverPhotos {
     const missing: { id: string; wikiUrl: string | null }[] = [];
 
     for (const driver of drivers) {
-      if (clientCache.has(driver.id)) known[driver.id] = clientCache.get(driver.id) ?? null;
+      const url = local ? localDriverPhoto(driver.id) : null;
+      if (url) known[driver.id] = { url, page: "" };
+      else if (clientCache.has(driver.id)) known[driver.id] = clientCache.get(driver.id) ?? null;
       else missing.push({ id: driver.id, wikiUrl: driver.wikiUrl ?? null });
     }
 

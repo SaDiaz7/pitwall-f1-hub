@@ -5,6 +5,18 @@ import { getDriverDetail, getDriverStandings } from "@/lib/f1";
 import type { Driver } from "@/lib/types";
 
 export const Route = createFileRoute("/_privado/piloto/$id")({
+  loader: async ({ params }) => {
+    const detail = await getDriverDetail({ data: { id: params.id } });
+    if (!detail) throw notFound();
+
+    // Si corre esta temporada, traemos su posición actual.
+    const standings = await getDriverStandings().catch((): Driver[] => []);
+    const index = standings.findIndex((d) => d.id === params.id);
+    const entry = index === -1 ? undefined : standings[index];
+    const current = entry ? { position: index + 1, driver: entry } : null;
+
+    return { detail, current };
+  },
   head: ({ loaderData, params }) => {
     const data = loaderData as { detail?: { profile?: { name?: string } } } | undefined;
     const name = data?.detail?.profile?.name;
@@ -27,18 +39,6 @@ export const Route = createFileRoute("/_privado/piloto/$id")({
         { name: "twitter:description", content: description },
       ],
     };
-  },
-  loader: async ({ params }) => {
-    const detail = await getDriverDetail({ data: { id: params.id } });
-    if (!detail) throw notFound();
-
-    // Si corre esta temporada, traemos su posición actual.
-    const standings = await getDriverStandings().catch((): Driver[] => []);
-    const index = standings.findIndex((d) => d.id === params.id);
-    const entry = index === -1 ? undefined : standings[index];
-    const current = entry ? { position: index + 1, driver: entry } : null;
-
-    return { detail, current };
   },
   errorComponent: DataError,
   notFoundComponent: () => (
