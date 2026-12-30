@@ -86,17 +86,15 @@ export function OddGame() {
     <div className="space-y-4">
       {problem}
       {state.solved && <Confetti />}
-      
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+
+      <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
         {state.team ? (
           <>
-            <TeamLogo id={state.team.id} name={state.team.name} />
-            <p>
-              Nueve corrieron para <span className="font-bold">{state.team.name}</span>.
-            </p>
+            {state.team.id && <TeamLogo id={state.team.id} name={state.team.name} />}
+            <p className="font-bold">{state.team.name}.</p>
           </>
         ) : (
-          <p className="text-muted-foreground">Nueve corrieron para el mismo equipo. ¿Quién nunca?</p>
+          <p className="text-muted-foreground">Nueve comparten algo. ¿Quién no encaja?</p>
         )}
       </div>
 
