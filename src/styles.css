@@ -619,3 +619,53 @@ body::before {
     radial-gradient(50rem 40rem at 100% 45%, rgb(109 40 217 / 0.13), transparent 70%),
     radial-gradient(50rem 35rem at 20% 100%, rgb(39 244 210 / 0.07), transparent 70%);
 }
+
+main[data-game] {
+  max-width: 62rem;
+}
+main[data-game] :is(.max-w-xl, .max-w-2xl, .max-w-3xl, .max-w-5xl) {
+  margin-inline: auto;
+}
+
+/* Reflejo al pasar el mouse por lo clickeable. */
+@layer base {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :where(button:not(:disabled), .card-link, a[class*="rounded-"]) {
+      position: relative;
+      overflow: hidden;
+    }
+    :where(button:not(:disabled), .card-link, a[class*="rounded-"])::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.16) 50%, transparent 65%);
+      transform: translateX(-110%);
+    }
+    :where(button:not(:disabled), .card-link, a[class*="rounded-"]):hover::after {
+      transform: translateX(110%);
+      transition: transform 0.6s ease;
+    }
+  }
+}
+
+.confetti {
+  position: fixed;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  z-index: 90;
+  pointer-events: none;
+  animation: confetti-fall 2.6s ease-in forwards;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}

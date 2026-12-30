@@ -5,6 +5,7 @@ import { useDriverPhotos } from "@/hooks/useDriverPhotos";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { Confetti } from "@/components/Confetti";
 
 interface State {
   started: boolean;
@@ -84,6 +85,8 @@ export function OddGame() {
   return (
     <div className="space-y-4">
       {problem}
+      {state.solved && <Confetti />}
+      
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {state.team ? (
           <>

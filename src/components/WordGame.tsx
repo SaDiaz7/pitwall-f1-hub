@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { Confetti } from "@/components/Confetti";
 
 interface State {
   started: boolean;
@@ -109,6 +110,7 @@ export function WordGame() {
   return (
     <div className="max-w-xl space-y-4">
       {problem}
+      {state.solved && <Confetti />}
 
       <div className="space-y-1.5" aria-label="Intentos">
         {Array.from({ length: 6 }, (_, r) => (

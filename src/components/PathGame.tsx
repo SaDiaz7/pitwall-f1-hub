@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { nationalityEs } from "@/lib/higher-lower";
 import { DriverAvatar } from "@/components/DriverAvatar";
 import { useDriverPhotos } from "@/hooks/useDriverPhotos";
+import { Confetti } from "@/components/Confetti";
 
 interface Driver {
   id: string;
@@ -121,6 +122,7 @@ export function PathGame({ game = "path" }: { game?: "path" | "mates" }) {
   return (
     <div className="space-y-4">
       {problem}
+      {state.solved && <Confetti />}
 
       <ol className="flex flex-wrap items-center gap-3">
         {(state.stints ?? []).map((stint, index) => (

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { TeamLogo } from "@/components/TeamLogo";
+import { Confetti } from "@/components/Confetti";
+import { CountryFlag } from "@/components/CountryFlag";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,16 +9,17 @@ import { cn } from "@/lib/utils";
 interface Named {
   id: string;
   name: string;
+  nat?: string;
 }
 
 interface State {
   started: boolean;
   rows?: Named[];
-  cols?: Named[];
+  cols?: { label: string }[];
   cells?: (Named | null)[];
   misses?: string[];
   examples?: (string | null)[] | null;
-  used?: number;
+  errors?: number;
   finished?: boolean;
   solved?: boolean;
   points?: number;
@@ -32,18 +34,18 @@ const LEVELS = [
 
 const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-function Team({ team }: { team: Named }) {
-  return (
-    <div title={team.name} className="flex min-w-0 items-center justify-center">
-      <TeamLogo
-        id={team.id}
-        name={team.name}
-        className="rounded-xl"
-        fallback={<span className="break-words text-center text-xs leading-tight">{team.name}</span>}
-      />
-      <span className="sr-only">{team.name}</span>
-    </div>
-  );
+const CODES: Record<string, string> = {
+  American: "US", Argentine: "AR", Australian: "AU", Austrian: "AT", Belgian: "BE", Brazilian: "BR", British: "GB",
+  Canadian: "CA", Chilean: "CL", Chinese: "CN", Colombian: "CO", Czech: "CZ", Danish: "DK", Dutch: "NL",
+  Finnish: "FI", French: "FR", German: "DE", Hungarian: "HU", Indian: "IN", Indonesian: "ID", Irish: "IE",
+  Italian: "IT", Japanese: "JP", Malaysian: "MY", Mexican: "MX", Monegasque: "MC", "New Zealander": "NZ",
+  Polish: "PL", Portuguese: "PT", Russian: "RU", "South African": "ZA", Spanish: "ES", Swedish: "SE",
+  Swiss: "CH", Thai: "TH", Uruguayan: "UY", Venezuelan: "VE",
+};
+
+function Flag({ nat }: { nat?: string | undefined }) {
+  const code = nat ? CODES[nat] : undefined;
+  return code ? <CountryFlag code={code} className="h-3.5" /> : null;
 }
 
 export function GridGame() {
@@ -55,6 +57,7 @@ export function GridGame() {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [giveUp, setGiveUp] = useState(false);
 
   const run = useCallback(async (request: PromiseLike<{ data: unknown; error: unknown }>) => {
     setBusy(true);
@@ -68,6 +71,7 @@ export function GridGame() {
     setState(data as State);
     setCell(null);
     setQuery("");
+    setGiveUp(false);
   }, []);
 
   useEffect(() => {
@@ -77,7 +81,7 @@ export function GridGame() {
   }, [userId, run]);
 
   if (loading) return <div className="skeleton h-72 w-full" />;
-  if (!userId) return <p className="text-sm text-muted-foreground">Iniciá sesión para jugar.</p>;
+  if (!userId) return <p className="text-center text-sm text-muted-foreground">Iniciá sesión para jugar.</p>;
 
   const problem = error && (
     <p className="rounded-md bg-destructive/15 p-2 text-sm text-destructive">No se pudo hacer esa jugada.</p>
@@ -88,7 +92,9 @@ export function GridGame() {
     return (
       <div className="space-y-3">
         {problem}
-        <p className="text-sm text-muted-foreground">Elegí la dificultad. No se puede cambiar hasta mañana.</p>
+        <p className="text-center text-sm text-muted-foreground">
+          Elegí la dificultad. No se puede cambiar hasta mañana.
+        </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {LEVELS.map(([id, label, years], index) => (
             <button
@@ -114,48 +120,68 @@ export function GridGame() {
   const used = new Set(cells.flatMap((item) => (item ? [item.id] : [])));
   const term = normalize(query.trim());
   const suggestions =
-    term.length < 2 ? [] : drivers.filter((d) => !used.has(d.id) && normalize(d.name).includes(term)).slice(0, 6);
+    term.length < 2 ? [] : drivers.filter((d) => !used.has(d.id) && normalize(d.name).includes(term)).slice(0, 8);
   const filled = cells.filter(Boolean).length;
+  const header =
+    "flex min-w-0 items-center justify-center break-words rounded-xl bg-secondary/60 p-1.5 text-center text-xs font-bold sm:text-sm";
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-4">
       {problem}
-      <p className="text-sm text-muted-foreground">
-        Casillas: {filled}/9 · Intentos: {state.used}/12. Tocá una casilla y escribí un piloto.
+      {state.solved && <Confetti />}
+      <p className="text-center text-sm text-muted-foreground">
+        Casillas: {filled}/9 · Errores: {state.errors}/5
       </p>
 
       <div className="grid grid-cols-4 gap-2">
         <span />
-        {(state.cols ?? []).map((team) => (
-          <Team key={team.id} team={team} />
+        {(state.cols ?? []).map((col) => (
+          <div key={col.label} className={header}>
+            {col.label}
+          </div>
         ))}
         {(state.rows ?? []).map((row, r) => (
           <div key={row.id} className="contents">
-            <Team team={row} />
+            <div className={header}>{row.name}</div>
             {[0, 1, 2].map((c) => {
               const index = r * 3 + c;
               const item = cells[index];
               return (
-                <button
-                  key={c}
-                  type="button"
-                  disabled={busy || state.finished || Boolean(item)}
-                  onClick={() => setCell(index)}
-                  aria-label={`${row.name} y ${state.cols?.[c]?.name}`}
-                  className={cn(
-                    "fade-up flex aspect-square min-w-0 items-center justify-center break-words rounded-xl border bg-card p-1 text-center text-xs font-semibold transition active:scale-95 sm:text-sm",
-                    item && "border-emerald-400 bg-emerald-500/15",
-                    cell === index && "border-primary bg-primary/15",
-                  )}
-                  style={{ "--i": index } as CSSProperties}
-                >
-                  {item?.name ??
-                    (state.finished ? (
+                <div key={c} className="fade-up relative min-w-0" style={{ "--i": index } as CSSProperties}>
+                  <button
+                    type="button"
+                    disabled={busy || state.finished || Boolean(item)}
+                    onClick={() => setCell(index)}
+                    aria-label={`${row.name} y ${state.cols?.[c]?.label}`}
+                    className={cn(
+                      "flex aspect-square w-full flex-col items-center justify-center gap-1 break-words rounded-xl border bg-card p-1 text-center text-xs font-semibold sm:text-sm",
+                      item && "border-emerald-400 bg-emerald-500/15",
+                      cell === index && "border-primary bg-primary/15",
+                    )}
+                  >
+                    {item ? (
+                      <>
+                        <Flag nat={item.nat} />
+                        {item.name}
+                      </>
+                    ) : state.finished ? (
                       <span className="text-muted-foreground">{state.examples?.[index]}</span>
                     ) : (
                       "?"
-                    ))}
-                </button>
+                    )}
+                  </button>
+                  {item && !state.finished && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void run(supabase.rpc("grid_remove", { p_cell: index }))}
+                      aria-label={`Quitar a ${item.name}`}
+                      className="!absolute right-1 top-1 h-6 w-6 rounded-full bg-background/80 text-sm"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -163,41 +189,52 @@ export function GridGame() {
       </div>
 
       {state.finished ? (
-        <p className="fade-up font-display text-2xl font-bold uppercase">
-          {state.solved ? `¡Bien! ${filled}/9 · +${state.points} pts` : `${filled}/9. Hacían falta 5 para sumar.`}
+        <p className="fade-up text-center font-display text-2xl font-bold uppercase">
+          {state.solved ? `¡Bien! ${filled}/9 · +${state.points} pts` : `Terminado: ${filled}/9`}
         </p>
       ) : (
-        cell !== null && (
-          <div className="space-y-2">
-            <Input
-              autoFocus
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Escribí el apellido…"
-              aria-label="Piloto"
-              autoComplete="off"
-              disabled={busy}
-            />
-            <ul className="grid gap-1.5 sm:grid-cols-2">
-              {suggestions.map((driver) => (
-                <li key={driver.id}>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void run(supabase.rpc("grid_guess", { p_cell: cell, p_driver: driver.id }))}
-                    className="w-full rounded-lg border bg-card px-3 py-2 text-left text-sm font-semibold hover:bg-accent/40 active:scale-95"
-                  >
-                    {driver.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
+        <>
+          {cell !== null && (
+            <div className="space-y-2">
+              <Input
+                autoFocus
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Escribí el apellido…"
+                aria-label="Piloto"
+                autoComplete="off"
+                disabled={busy}
+              />
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {suggestions.map((driver) => (
+                  <li key={driver.id}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void run(supabase.rpc("grid_guess", { p_cell: cell, p_driver: driver.id }))}
+                      className="flex w-full items-center gap-2 rounded-lg border bg-card px-3 py-2 text-left text-sm font-semibold"
+                    >
+                      <Flag nat={driver.nat} />
+                      {driver.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => (giveUp ? void run(supabase.rpc("grid_surrender")) : setGiveUp(true))}
+            className="mx-auto block rounded-lg border border-destructive/60 px-5 py-2 text-sm font-bold text-destructive"
+          >
+            {giveUp ? "¿Seguro? Tocá otra vez" : "Rendirme"}
+          </button>
+        </>
       )}
 
       {(state.misses?.length ?? 0) > 0 && (
-        <p className="text-sm text-muted-foreground">Fallados: {state.misses?.join(", ")}</p>
+        <p className="text-center text-sm text-muted-foreground">Fallados: {state.misses?.join(", ")}</p>
       )}
     </div>
   );

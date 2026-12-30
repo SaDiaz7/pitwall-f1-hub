@@ -531,7 +531,9 @@ export type Database = {
           id: string
           name: string
           nationality: string | null
+          titles: number
           wiki_url: string | null
+          wins: number
         }
         ComputedFields: never
         Insert: {
@@ -540,7 +542,9 @@ export type Database = {
           id: string
           name: string
           nationality?: string | null
+          titles?: number
           wiki_url?: string | null
+          wins?: number
         }
         Update: {
           birth_year?: number | null
@@ -548,7 +552,9 @@ export type Database = {
           id?: string
           name?: string
           nationality?: string | null
+          titles?: number
           wiki_url?: string | null
+          wins?: number
         }
         Relationships: []
       }
@@ -1942,6 +1948,7 @@ export type Database = {
         Returns: Json
       }
       arcade_state: { Args: { p_game: string }; Returns: Json }
+      arcade_status: { Args: Record<PropertyKey, never>; Returns: Json }
       award_trophies: { Args: { p_season: number }; Returns: number }
       bonus_points: { Args: { answers: Json; results: Json }; Returns: number }
       challenge_has_started: {
@@ -2290,10 +2297,14 @@ export type Database = {
         }[]
       }
       grid_build: { Args: { p_difficulty: string }; Returns: undefined }
+      grid_close: { Args: { p_user: string }; Returns: undefined }
       grid_guess: { Args: { p_cell: number; p_driver: string }; Returns: Json }
       grid_has: { Args: { p_driver: string; p_team: string }; Returns: boolean }
+      grid_match: { Args: { c: Json; p_driver: string }; Returns: boolean }
+      grid_remove: { Args: { p_cell: number }; Returns: Json }
       grid_start: { Args: { p_difficulty: string }; Returns: Json }
       grid_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      grid_surrender: { Args: Record<PropertyKey, never>; Returns: Json }
       hl_ensure_today: {
         Args: Record<PropertyKey, never>
         Returns: {

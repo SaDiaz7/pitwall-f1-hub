@@ -160,6 +160,8 @@ function NavEntry({
 
 type SheetKey = (typeof navGroups)[number]["key"];
 
+const GAME_PAGES = ["/juego", "/juego-hoy", "/trayectoria", "/companeros", "/intruso", "/apellido", "/grilla"];
+
 export function AppShell() {
   const { session, loading } = useSession();
   const { profile, loading: profileLoading, save: saveProfile } = useProfile();
@@ -412,6 +414,7 @@ export function AppShell() {
           )}
         </header>
         <main
+          data-game={GAME_PAGES.includes(pathname) || undefined}
           data-navigating={navigating ? "true" : "false"}
           className="nav-dim mx-auto w-full max-w-7xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:px-8 md:pb-10 md:pt-10 2xl:max-w-[1500px]"
         >
