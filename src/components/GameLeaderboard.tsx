@@ -139,7 +139,7 @@ export function GameLeaderboard({ refreshKey = 0 }: { refreshKey?: number }) {
 
       <p className="mb-3 text-xs text-muted-foreground">
         Circuito y Adiviná el piloto: 6 puntos si lo resolvés en 1 intento, 5 en 2, y así hasta 1 punto. ¿Más o menos?:
-        hasta 6 puntos según tus aciertos. Trayectoria y Compañeros: de 6 a 1 según el intento, más hasta 3 por dificultad. La semana va de lunes a domingo.
+        hasta 6 puntos según tus aciertos. Los juegos con dificultad: de 6 a 1 según el intento, más hasta 3 por dificultad. La semana va de lunes a domingo.
       </p>
 
       {error && <p className="mb-3 rounded-md bg-destructive/15 p-2 text-sm text-destructive">No pudimos cargar el ranking.</p>}

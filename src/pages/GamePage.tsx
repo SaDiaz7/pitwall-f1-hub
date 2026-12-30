@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpDown, MapPin, Route as RouteIcon, Search } from "lucide-react";
+import { ArrowUpDown, Grid3x3, MapPin, Route as RouteIcon, Search, Type, Users, UserX } from "lucide-react";
 import { ChallengesPanel } from "@/components/ChallengesPanel";
 import { GameLeaderboard } from "@/components/GameLeaderboard";
 import { PageHeader } from "@/components/PageHeader";
@@ -76,8 +76,36 @@ export function GamePage() {
 
         <li className="fade-up">
           <Link to="/companeros" className={`${CARD} card-link border-t-4`} style={{ borderTopColor: "#f4c542" }}>
+            <Users className="h-8 w-8" style={{ color: "#f4c542" }} aria-hidden="true" />
             <span className="font-display text-2xl font-bold uppercase">Compañeros</span>
             <span className="text-sm text-muted-foreground">Adiviná el piloto por quienes corrieron con él.</span>
+            <span className="mt-auto text-sm font-bold text-primary">Jugar →</span>
+          </Link>
+        </li>
+
+        <li className="fade-up">
+          <Link to="/intruso" className={`${CARD} card-link border-t-4`} style={{ borderTopColor: "#ff4a4f" }}>
+            <UserX className="h-8 w-8" style={{ color: "#ff4a4f" }} aria-hidden="true" />
+            <span className="font-display text-2xl font-bold uppercase">El impostor</span>
+            <span className="text-sm text-muted-foreground">Encontrá al que no encaja.</span>
+            <span className="mt-auto text-sm font-bold text-primary">Jugar →</span>
+          </Link>
+        </li>
+
+        <li className="fade-up">
+          <Link to="/apellido" className={`${CARD} card-link border-t-4`} style={{ borderTopColor: "#52e252" }}>
+            <Type className="h-8 w-8" style={{ color: "#52e252" }} aria-hidden="true" />
+            <span className="font-display text-2xl font-bold uppercase">Wordle de apellido</span>
+            <span className="text-sm text-muted-foreground">Adivinalo letra por letra.</span>
+            <span className="mt-auto text-sm font-bold text-primary">Jugar →</span>
+          </Link>
+        </li>
+
+        <li className="fade-up">
+          <Link to="/grilla" className={`${CARD} card-link border-t-4`} style={{ borderTopColor: "#27f4d2" }}>
+            <Grid3x3 className="h-8 w-8" style={{ color: "#27f4d2" }} aria-hidden="true" />
+            <span className="font-display text-2xl font-bold uppercase">La grilla</span>
+            <span className="text-sm text-muted-foreground">Cruzá equipos y completá las casillas.</span>
             <span className="mt-auto text-sm font-bold text-primary">Jugar →</span>
           </Link>
         </li>

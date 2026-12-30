@@ -1,6 +1,3 @@
-Need to install the following packages:
-supabase@3.8.0
-Ok to proceed? (y) 
 export type Json =
   | string
   | number
@@ -428,22 +425,25 @@ export type Database = {
       }
       arcade_daily: {
         Row: {
-          answer_id: string
+          answer_id: string | null
           difficulty: string
           game: string
+          payload: Json | null
           play_date: string
         }
         ComputedFields: never
         Insert: {
-          answer_id: string
+          answer_id?: string | null
           difficulty: string
           game: string
+          payload?: Json | null
           play_date: string
         }
         Update: {
-          answer_id?: string
+          answer_id?: string | null
           difficulty?: string
           game?: string
+          payload?: Json | null
           play_date?: string
         }
         Relationships: [
@@ -464,6 +464,7 @@ export type Database = {
           game: string
           guesses: string[]
           play_date: string
+          points: number | null
           solved: boolean
           user_id: string
         }
@@ -475,6 +476,7 @@ export type Database = {
           game: string
           guesses?: string[]
           play_date: string
+          points?: number | null
           solved?: boolean
           user_id: string
         }
@@ -485,6 +487,7 @@ export type Database = {
           game?: string
           guesses?: string[]
           play_date?: string
+          points?: number | null
           solved?: boolean
           user_id?: string
         }
@@ -528,6 +531,7 @@ export type Database = {
           id: string
           name: string
           nationality: string | null
+          wiki_url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -536,6 +540,7 @@ export type Database = {
           id: string
           name: string
           nationality?: string | null
+          wiki_url?: string | null
         }
         Update: {
           birth_year?: number | null
@@ -543,6 +548,7 @@ export type Database = {
           id?: string
           name?: string
           nationality?: string | null
+          wiki_url?: string | null
         }
         Relationships: []
       }
@@ -1924,6 +1930,7 @@ export type Database = {
       all_distinct: { Args: { items: string[] }; Returns: boolean }
       arcade_drivers: { Args: Record<PropertyKey, never>; Returns: Json }
       arcade_guess: { Args: { p_game: string; p_guess: string }; Returns: Json }
+      arcade_mates: { Args: { p_driver: string }; Returns: Json }
       arcade_path: { Args: { p_driver: string }; Returns: Json }
       arcade_pick: {
         Args: { p_difficulty: string; p_game: string }
@@ -2282,6 +2289,11 @@ export type Database = {
           username: string
         }[]
       }
+      grid_build: { Args: { p_difficulty: string }; Returns: undefined }
+      grid_guess: { Args: { p_cell: number; p_driver: string }; Returns: Json }
+      grid_has: { Args: { p_driver: string; p_team: string }; Returns: boolean }
+      grid_start: { Args: { p_difficulty: string }; Returns: Json }
+      grid_state: { Args: Record<PropertyKey, never>; Returns: Json }
       hl_ensure_today: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2320,6 +2332,10 @@ export type Database = {
       }
       league_min_members: { Args: Record<PropertyKey, never>; Returns: number }
       leave_league: { Args: { p_league_id: string }; Returns: boolean }
+      odd_build: { Args: { p_difficulty: string }; Returns: undefined }
+      odd_guess: { Args: { p_driver: string }; Returns: Json }
+      odd_start: { Args: { p_difficulty: string }; Returns: Json }
+      odd_state: { Args: Record<PropertyKey, never>; Returns: Json }
       post_to_gp: {
         Args: { p_body: string; p_round: number; p_season: number }
         Returns: string
@@ -2404,6 +2420,15 @@ export type Database = {
         Returns: boolean
       }
       username_available: { Args: { candidate: string }; Returns: boolean }
+      word_guess: { Args: { p_word: string }; Returns: Json }
+      word_norm: { Args: { p: string }; Returns: string }
+      word_pick: { Args: { p_difficulty: string }; Returns: string }
+      word_score: {
+        Args: { p_answer: string; p_guess: string }
+        Returns: string
+      }
+      word_start: { Args: { p_difficulty: string }; Returns: Json }
+      word_state: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never

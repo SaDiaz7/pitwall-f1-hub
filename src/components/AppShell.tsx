@@ -59,11 +59,11 @@ export const navGroups = [
     key: "juego",
     label: "Juego",
     items: [
+      { to: "/juego", label: "Juegos diarios", icon: Puzzle, public: true },
       { to: "/predicciones", label: "Predicciones", icon: Target, public: false },
       { to: "/ranking", label: "Ranking", icon: Medal, public: false },
       { to: "/ligas", label: "Ligas", icon: Flag, public: false },
       { to: "/bingo", label: "Bingo Card", icon: LayoutGrid, public: false },
-      { to: "/juego", label: "Juego diario", icon: Puzzle, public: true },
       { to: "/quiz", label: "Quiz de F1", icon: GraduationCap, public: true },
       { to: "/album", label: "Álbum", icon: Layers, public: false },
     ],

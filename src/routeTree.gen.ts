@@ -21,6 +21,7 @@ import { Route as PrivadoAjustesRouteImport } from './routes/_privado.ajustes'
 import { Route as PrivadoAlbumRouteImport } from './routes/_privado.album'
 import { Route as PrivadoAmigosRouteImport } from './routes/_privado.amigos'
 import { Route as PrivadoAnalisisRouteImport } from './routes/_privado.analisis'
+import { Route as PrivadoApellidoRouteImport } from './routes/_privado.apellido'
 import { Route as PrivadoBingoRouteImport } from './routes/_privado.bingo'
 import { Route as PrivadoCalendarioRouteImport } from './routes/_privado.calendario'
 import { Route as PrivadoCampeonatoRouteImport } from './routes/_privado.campeonato'
@@ -29,8 +30,10 @@ import { Route as PrivadoColeccionesRouteImport } from './routes/_privado.colecc
 import { Route as PrivadoCompanerosRouteImport } from './routes/_privado.companeros'
 import { Route as PrivadoFavoritosRouteImport } from './routes/_privado.favoritos'
 import { Route as PrivadoFondosRouteImport } from './routes/_privado.fondos'
+import { Route as PrivadoGrillaRouteImport } from './routes/_privado.grilla'
 import { Route as PrivadoGuiaRouteImport } from './routes/_privado.guia'
 import { Route as PrivadoInicioRouteImport } from './routes/_privado.inicio'
+import { Route as PrivadoIntrusoRouteImport } from './routes/_privado.intruso'
 import { Route as PrivadoJuegoRouteImport } from './routes/_privado.juego'
 import { Route as PrivadoJuegoHoyRouteImport } from './routes/_privado.juego-hoy'
 import { Route as PrivadoLigasRouteImport } from './routes/_privado.ligas'
@@ -109,6 +112,11 @@ const PrivadoAnalisisRoute = PrivadoAnalisisRouteImport.update({
   path: '/analisis',
   getParentRoute: () => PrivadoRoute,
 } as any)
+const PrivadoApellidoRoute = PrivadoApellidoRouteImport.update({
+  id: '/apellido',
+  path: '/apellido',
+  getParentRoute: () => PrivadoRoute,
+} as any)
 const PrivadoBingoRoute = PrivadoBingoRouteImport.update({
   id: '/bingo',
   path: '/bingo',
@@ -149,6 +157,11 @@ const PrivadoFondosRoute = PrivadoFondosRouteImport.update({
   path: '/fondos',
   getParentRoute: () => PrivadoRoute,
 } as any)
+const PrivadoGrillaRoute = PrivadoGrillaRouteImport.update({
+  id: '/grilla',
+  path: '/grilla',
+  getParentRoute: () => PrivadoRoute,
+} as any)
 const PrivadoGuiaRoute = PrivadoGuiaRouteImport.update({
   id: '/guia',
   path: '/guia',
@@ -157,6 +170,11 @@ const PrivadoGuiaRoute = PrivadoGuiaRouteImport.update({
 const PrivadoInicioRoute = PrivadoInicioRouteImport.update({
   id: '/inicio',
   path: '/inicio',
+  getParentRoute: () => PrivadoRoute,
+} as any)
+const PrivadoIntrusoRoute = PrivadoIntrusoRouteImport.update({
+  id: '/intruso',
+  path: '/intruso',
   getParentRoute: () => PrivadoRoute,
 } as any)
 const PrivadoJuegoRoute = PrivadoJuegoRouteImport.update({
@@ -262,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/album': typeof PrivadoAlbumRoute
   '/amigos': typeof PrivadoAmigosRoute
   '/analisis': typeof PrivadoAnalisisRoute
+  '/apellido': typeof PrivadoApellidoRoute
   '/bingo': typeof PrivadoBingoRoute
   '/calendario': typeof PrivadoCalendarioRoute
   '/campeonato': typeof PrivadoCampeonatoRoute
@@ -270,8 +289,10 @@ export interface FileRoutesByFullPath {
   '/companeros': typeof PrivadoCompanerosRoute
   '/favoritos': typeof PrivadoFavoritosRoute
   '/fondos': typeof PrivadoFondosRoute
+  '/grilla': typeof PrivadoGrillaRoute
   '/guia': typeof PrivadoGuiaRoute
   '/inicio': typeof PrivadoInicioRoute
+  '/intruso': typeof PrivadoIntrusoRoute
   '/juego': typeof PrivadoJuegoRoute
   '/juego-hoy': typeof PrivadoJuegoHoyRoute
   '/ligas': typeof PrivadoLigasRoute
@@ -303,6 +324,7 @@ export interface FileRoutesByTo {
   '/album': typeof PrivadoAlbumRoute
   '/amigos': typeof PrivadoAmigosRoute
   '/analisis': typeof PrivadoAnalisisRoute
+  '/apellido': typeof PrivadoApellidoRoute
   '/bingo': typeof PrivadoBingoRoute
   '/calendario': typeof PrivadoCalendarioRoute
   '/campeonato': typeof PrivadoCampeonatoRoute
@@ -311,8 +333,10 @@ export interface FileRoutesByTo {
   '/companeros': typeof PrivadoCompanerosRoute
   '/favoritos': typeof PrivadoFavoritosRoute
   '/fondos': typeof PrivadoFondosRoute
+  '/grilla': typeof PrivadoGrillaRoute
   '/guia': typeof PrivadoGuiaRoute
   '/inicio': typeof PrivadoInicioRoute
+  '/intruso': typeof PrivadoIntrusoRoute
   '/juego': typeof PrivadoJuegoRoute
   '/juego-hoy': typeof PrivadoJuegoHoyRoute
   '/ligas': typeof PrivadoLigasRoute
@@ -346,6 +370,7 @@ export interface FileRoutesById {
   '/_privado/album': typeof PrivadoAlbumRoute
   '/_privado/amigos': typeof PrivadoAmigosRoute
   '/_privado/analisis': typeof PrivadoAnalisisRoute
+  '/_privado/apellido': typeof PrivadoApellidoRoute
   '/_privado/bingo': typeof PrivadoBingoRoute
   '/_privado/calendario': typeof PrivadoCalendarioRoute
   '/_privado/campeonato': typeof PrivadoCampeonatoRoute
@@ -354,8 +379,10 @@ export interface FileRoutesById {
   '/_privado/companeros': typeof PrivadoCompanerosRoute
   '/_privado/favoritos': typeof PrivadoFavoritosRoute
   '/_privado/fondos': typeof PrivadoFondosRoute
+  '/_privado/grilla': typeof PrivadoGrillaRoute
   '/_privado/guia': typeof PrivadoGuiaRoute
   '/_privado/inicio': typeof PrivadoInicioRoute
+  '/_privado/intruso': typeof PrivadoIntrusoRoute
   '/_privado/juego': typeof PrivadoJuegoRoute
   '/_privado/juego-hoy': typeof PrivadoJuegoHoyRoute
   '/_privado/ligas': typeof PrivadoLigasRoute
@@ -389,6 +416,7 @@ export interface FileRouteTypes {
     | '/album'
     | '/amigos'
     | '/analisis'
+    | '/apellido'
     | '/bingo'
     | '/calendario'
     | '/campeonato'
@@ -397,8 +425,10 @@ export interface FileRouteTypes {
     | '/companeros'
     | '/favoritos'
     | '/fondos'
+    | '/grilla'
     | '/guia'
     | '/inicio'
+    | '/intruso'
     | '/juego'
     | '/juego-hoy'
     | '/ligas'
@@ -430,6 +460,7 @@ export interface FileRouteTypes {
     | '/album'
     | '/amigos'
     | '/analisis'
+    | '/apellido'
     | '/bingo'
     | '/calendario'
     | '/campeonato'
@@ -438,8 +469,10 @@ export interface FileRouteTypes {
     | '/companeros'
     | '/favoritos'
     | '/fondos'
+    | '/grilla'
     | '/guia'
     | '/inicio'
+    | '/intruso'
     | '/juego'
     | '/juego-hoy'
     | '/ligas'
@@ -472,6 +505,7 @@ export interface FileRouteTypes {
     | '/_privado/album'
     | '/_privado/amigos'
     | '/_privado/analisis'
+    | '/_privado/apellido'
     | '/_privado/bingo'
     | '/_privado/calendario'
     | '/_privado/campeonato'
@@ -480,8 +514,10 @@ export interface FileRouteTypes {
     | '/_privado/companeros'
     | '/_privado/favoritos'
     | '/_privado/fondos'
+    | '/_privado/grilla'
     | '/_privado/guia'
     | '/_privado/inicio'
+    | '/_privado/intruso'
     | '/_privado/juego'
     | '/_privado/juego-hoy'
     | '/_privado/ligas'
@@ -600,6 +636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoAnalisisRouteImport
       parentRoute: typeof PrivadoRoute
     }
+    '/_privado/apellido': {
+      id: '/_privado/apellido'
+      path: '/apellido'
+      fullPath: '/apellido'
+      preLoaderRoute: typeof PrivadoApellidoRouteImport
+      parentRoute: typeof PrivadoRoute
+    }
     '/_privado/bingo': {
       id: '/_privado/bingo'
       path: '/bingo'
@@ -656,6 +699,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoFondosRouteImport
       parentRoute: typeof PrivadoRoute
     }
+    '/_privado/grilla': {
+      id: '/_privado/grilla'
+      path: '/grilla'
+      fullPath: '/grilla'
+      preLoaderRoute: typeof PrivadoGrillaRouteImport
+      parentRoute: typeof PrivadoRoute
+    }
     '/_privado/guia': {
       id: '/_privado/guia'
       path: '/guia'
@@ -668,6 +718,13 @@ declare module '@tanstack/react-router' {
       path: '/inicio'
       fullPath: '/inicio'
       preLoaderRoute: typeof PrivadoInicioRouteImport
+      parentRoute: typeof PrivadoRoute
+    }
+    '/_privado/intruso': {
+      id: '/_privado/intruso'
+      path: '/intruso'
+      fullPath: '/intruso'
+      preLoaderRoute: typeof PrivadoIntrusoRouteImport
       parentRoute: typeof PrivadoRoute
     }
     '/_privado/juego': {
@@ -804,6 +861,7 @@ interface PrivadoRouteChildren {
   PrivadoAlbumRoute: typeof PrivadoAlbumRoute
   PrivadoAmigosRoute: typeof PrivadoAmigosRoute
   PrivadoAnalisisRoute: typeof PrivadoAnalisisRoute
+  PrivadoApellidoRoute: typeof PrivadoApellidoRoute
   PrivadoBingoRoute: typeof PrivadoBingoRoute
   PrivadoCalendarioRoute: typeof PrivadoCalendarioRoute
   PrivadoCampeonatoRoute: typeof PrivadoCampeonatoRoute
@@ -812,8 +870,10 @@ interface PrivadoRouteChildren {
   PrivadoCompanerosRoute: typeof PrivadoCompanerosRoute
   PrivadoFavoritosRoute: typeof PrivadoFavoritosRoute
   PrivadoFondosRoute: typeof PrivadoFondosRoute
+  PrivadoGrillaRoute: typeof PrivadoGrillaRoute
   PrivadoGuiaRoute: typeof PrivadoGuiaRoute
   PrivadoInicioRoute: typeof PrivadoInicioRoute
+  PrivadoIntrusoRoute: typeof PrivadoIntrusoRoute
   PrivadoJuegoRoute: typeof PrivadoJuegoRoute
   PrivadoJuegoHoyRoute: typeof PrivadoJuegoHoyRoute
   PrivadoLigasRoute: typeof PrivadoLigasRoute
@@ -838,6 +898,7 @@ const PrivadoRouteChildren: PrivadoRouteChildren = {
   PrivadoAlbumRoute: PrivadoAlbumRoute,
   PrivadoAmigosRoute: PrivadoAmigosRoute,
   PrivadoAnalisisRoute: PrivadoAnalisisRoute,
+  PrivadoApellidoRoute: PrivadoApellidoRoute,
   PrivadoBingoRoute: PrivadoBingoRoute,
   PrivadoCalendarioRoute: PrivadoCalendarioRoute,
   PrivadoCampeonatoRoute: PrivadoCampeonatoRoute,
@@ -846,8 +907,10 @@ const PrivadoRouteChildren: PrivadoRouteChildren = {
   PrivadoCompanerosRoute: PrivadoCompanerosRoute,
   PrivadoFavoritosRoute: PrivadoFavoritosRoute,
   PrivadoFondosRoute: PrivadoFondosRoute,
+  PrivadoGrillaRoute: PrivadoGrillaRoute,
   PrivadoGuiaRoute: PrivadoGuiaRoute,
   PrivadoInicioRoute: PrivadoInicioRoute,
+  PrivadoIntrusoRoute: PrivadoIntrusoRoute,
   PrivadoJuegoRoute: PrivadoJuegoRoute,
   PrivadoJuegoHoyRoute: PrivadoJuegoHoyRoute,
   PrivadoLigasRoute: PrivadoLigasRoute,
