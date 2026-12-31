@@ -2088,6 +2088,18 @@ export type Database = {
           username: string
         }[]
       }
+      games_ranking: {
+        Args: { p_friends: boolean; p_period: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          points: number
+          streak: number
+          user_id: string
+          username: string
+          won: number
+        }[]
+      }
       get_friend_predictions: {
         Args: { p_season: number; p_user_id: string }
         Returns: {

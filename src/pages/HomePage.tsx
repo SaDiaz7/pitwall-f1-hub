@@ -35,6 +35,7 @@ import { getConstructorStandings, type RaceResult } from "@/lib/f1";
 import type { Driver, GrandPrix, Team } from "@/lib/types";
 import { TeamLogo } from "@/components/TeamLogo";
 import { AddToCalendar } from "@/components/AddToCalendar";
+import { ArcadeToday } from "@/components/ArcadeToday";
 
 const route = getRouteApi("/_privado/inicio");
 
@@ -252,10 +253,14 @@ export function HomePage() {
 
       <div className="[&>div]:mt-0">
         <Block title="Tu día" color="#e10600">
+          {next && <LiveBanner gp={next} />}
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             <TodayGameCard />
-            <div id="sobre-gratis" className="[&>*]:mt-0">
-              <FreePackCard />
+            <div className="flex flex-col gap-4 self-stretch">
+              <div id="sobre-gratis" className="[&>*]:mt-0">
+                <FreePackCard />
+              </div>
+              {session && <ArcadeToday />}
             </div>
           </div>
 
@@ -273,7 +278,6 @@ export function HomePage() {
           {session && next && nextEvent && !predictionsLoading && (
             <PredictionCard gp={next} event={nextEvent} prediction={predictions[next.round]} drivers={drivers} />
           )}
-          {next && <LiveBanner gp={next} />}
           {dotdGp && dotd.status === "open" && !dotd.loading && (
             <DriverOfTheDayCard gp={dotdGp} results={dotdResults} drivers={drivers} myVote={dotd.myVote} />
           )}

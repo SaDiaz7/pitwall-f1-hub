@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CircuitFacts } from "@/components/CircuitFacts";
-import { CircuitMap } from "@/components/CircuitMap";
+import { DetailedTrack } from "@/components/DetailedTrack";
 import { PageHeader } from "@/components/PageHeader";
 import { SessionsList } from "@/components/SessionsList";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -337,7 +337,7 @@ export function GrandPrixPage() {
         <aside id="circuito" className="order-last scroll-mt-6 space-y-6 lg:sticky lg:top-6 lg:order-none">
           <section className="rounded-2xl border bg-card p-5">
             <div className="h-48 text-primary lg:h-56">
-              <CircuitMap lat={gp.lat} lng={gp.lng} label={gp.circuit} />
+              <DetailedTrack lat={gp.lat} lng={gp.lng} label={gp.circuit} />
             </div>
           </section>
           <CircuitFacts circuitId={gp.circuitId} circuitName={gp.circuit} />

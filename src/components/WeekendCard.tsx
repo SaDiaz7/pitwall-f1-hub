@@ -5,6 +5,7 @@ import { useNow } from "@/hooks/useNow";
 import { formatRemaining } from "@/lib/countdown";
 import type { GrandPrix } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { DetailedTrack } from "@/components/DetailedTrack";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -92,6 +93,12 @@ export function WeekendCard({ gp }: { gp: GrandPrix }) {
           {gp.circuit} · {gp.country}
         </p>
         <p className="mt-2 min-h-5 text-sm text-muted-foreground">{status}</p>
+
+
+        <div className="mt-3 h-40">
+          <DetailedTrack lat={gp.lat} lng={gp.lng} label={gp.circuit} />
+        </div>
+
 
         {items.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">Los horarios todavía no están confirmados.</p>

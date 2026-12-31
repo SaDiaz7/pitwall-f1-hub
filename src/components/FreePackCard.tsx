@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PackArt, PackReveal } from "@/components/DailyPack";
-import { EventStreakCard } from "@/components/EventStreakCard";
+// import { EventStreakCard } from "@/components/EventStreakCard";
 import { CardBack } from "@/components/StickerCard";
 import { useFreePack } from "@/hooks/useFreePack";
 import { useNow } from "@/hooks/useNow";
@@ -73,7 +73,7 @@ export function FreePackCard() {
         <div className="mt-10">
           <PackReveal cards={cards} title="Tu sobre gratis" />
         </div>
-        <EventStreakCard className="mt-6" />
+        {/* <EventStreakCard className="mt-6" /> */}
       </>
     );
   }
@@ -92,7 +92,7 @@ export function FreePackCard() {
             Ver mi álbum →
           </Link>
         </section>
-        <EventStreakCard className="mt-3" />
+        {/* <EventStreakCard className="mt-3" /> */}
       </>
     );
   }
@@ -119,7 +119,7 @@ export function FreePackCard() {
           </button>
         </div>
       </section>
-      <EventStreakCard className="mt-3" />
+      {/* <EventStreakCard className="mt-3" /> */}
     </>
   );
 }

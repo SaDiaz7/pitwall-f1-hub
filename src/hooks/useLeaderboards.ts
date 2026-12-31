@@ -21,12 +21,13 @@ export function computeRanks(rows: LeaderboardRow[]): number[] {
   return ranks;
 }
 
-export function useLeaderboards(season: number) {
+export function useLeaderboards(requested: number) {
   const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id;
 
   const [everyone, setEveryone] = useState<LeaderboardRow[]>([]);
   const [friends, setFriends] = useState<LeaderboardRow[]>([]);
+  const [season, setSeason] = useState(requested);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -39,10 +40,14 @@ export function useLeaderboards(season: number) {
     let cancelled = false;
 
     async function load() {
-      const [all, mine] = await Promise.all([
-        supabase.rpc("get_leaderboard", { p_season: season }),
-        supabase.rpc("get_friends_leaderboard", { p_season: season }),
-      ]);
+      let shown = requested;
+      let all = await supabase.rpc("get_leaderboard", { p_season: shown });
+      // Si todavía no se puntuó ninguna carrera, se sigue mostrando la temporada anterior.
+      if (!all.error && !(all.data ?? []).some((row) => row.scored_races > 0)) {
+        shown = requested - 1;
+        all = await supabase.rpc("get_leaderboard", { p_season: shown });
+      }
+      const mine = await supabase.rpc("get_friends_leaderboard", { p_season: shown });
       if (cancelled) return;
 
       if (all.error || mine.error) {
@@ -51,16 +56,17 @@ export function useLeaderboards(season: number) {
       } else {
         setEveryone(all.data ?? []);
         setFriends(mine.data ?? []);
+        setSeason(shown);
         setError(false);
       }
       setLoading(false);
     }
 
-    load();
+    void load();
     return () => {
       cancelled = true;
     };
-  }, [sessionLoading, userId, season]);
+  }, [sessionLoading, userId, requested]);
 
-  return { userId, everyone, friends, loading, error };
+  return { userId, season, everyone, friends, loading, error };
 }
