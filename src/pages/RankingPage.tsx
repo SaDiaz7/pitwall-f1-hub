@@ -87,12 +87,21 @@ function Table({ columns, rows, userId }: { columns: string[]; rows: Row[]; user
       </div>
       <div className="overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
+          <thead className="bg-secondary/60 text-xs uppercase sm:tracking-wider text-muted-foreground">
             <tr>
-              <th className="px-3 py-3 text-left">Puesto</th>
-              <th className="px-3 py-3 text-left">Jugador</th>
+              <th className="w-10 px-2 py-3 text-left">P°</th>
+              <th className="px-2 py-3 text-left">Jugador</th>
               {columns.map((column) => (
-                <th key={column} className="px-3 py-3 text-right">{column}</th>
+                <th key={column} className="px-2 py-3 text-right sm:px-3">
+                  {column === "Ganados" ? (
+                    <>
+                      <span className="sm:hidden">Gan.</span>
+                      <span className="hidden sm:inline">Ganados</span>
+                    </>
+                  ) : (
+                    column
+                  )}
+                </th>
               ))}
             </tr>
           </thead>
@@ -112,13 +121,13 @@ function Table({ columns, rows, userId }: { columns: string[]; rows: Row[]; user
                       {row.avatar_url && <AvatarImage src={row.avatar_url} alt="" />}
                       <AvatarFallback className="bg-secondary text-xs font-bold">{getInitials(nameOf(row))}</AvatarFallback>
                     </Avatar>
-                    <span className="max-w-36 truncate sm:max-w-none">{nameOf(row)}</span>
+                    <span className="max-w-24 truncate sm:max-w-none">{nameOf(row)}</span>
                   </Link>
                 </td>
                 {row.values.map((value, i) => (
                   <td
                     key={i}
-                    className={cn("px-3 py-3 text-right tabular-nums", i === row.values.length - 1 && "font-display text-xl font-bold")}
+                    className={cn("px-2 py-3 text-right tabular-nums sm:px-3", i === row.values.length - 1 && "font-display text-xl font-bold")}
                   >
                     {columns[i] === "Racha" ? (
                       <span className="inline-flex items-center gap-1">
