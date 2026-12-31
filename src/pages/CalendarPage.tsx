@@ -1,13 +1,16 @@
 import { useEffect, useRef } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { CircuitMap } from "@/components/CircuitMap";
+//import { CircuitMap } from "@/components/CircuitMap";
 import { PageHeader } from "@/components/PageHeader";
 import { SessionsList } from "@/components/SessionsList";
 import { StatusBadge } from "@/components/StatusBadge";
+import { AddToCalendar } from "@/components/AddToCalendar";
+import { DetailedTrack } from "@/components/DetailedTrack";
 import type { PodiumEntry } from "@/lib/f1";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { TeamStripe } from "@/components/TeamStripe";
+
 
 const route = getRouteApi("/_privado/calendario");
 
@@ -99,7 +102,7 @@ export function CalendarPage() {
               </header>
 
               <div className="h-36 px-4 text-primary">
-                <CircuitMap lat={gp.lat} lng={gp.lng} label={gp.circuit} />
+                <DetailedTrack lat={gp.lat} lng={gp.lng} label={gp.circuit} />
               </div>
 
               <div className="space-y-3 p-4 pt-3">

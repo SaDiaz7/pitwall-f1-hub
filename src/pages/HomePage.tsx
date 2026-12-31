@@ -34,6 +34,7 @@ import { useGameLeaderboard } from "@/hooks/useGameLeaderboard";
 import { getConstructorStandings, type RaceResult } from "@/lib/f1";
 import type { Driver, GrandPrix, Team } from "@/lib/types";
 import { TeamLogo } from "@/components/TeamLogo";
+import { AddToCalendar } from "@/components/AddToCalendar";
 
 const route = getRouteApi("/_privado/inicio");
 
@@ -257,6 +258,18 @@ export function HomePage() {
               <FreePackCard />
             </div>
           </div>
+
+          {next ? (
+            <div className="space-y-2">
+              <WeekendCard gp={next} />
+              <AddToCalendar gp={next} />
+            </div>
+          ) : (
+            <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
+              Los horarios del próximo GP aparecen acá cuando arranque la temporada 2027.
+            </p>
+          )}
+
           {session && next && nextEvent && !predictionsLoading && (
             <PredictionCard gp={next} event={nextEvent} prediction={predictions[next.round]} drivers={drivers} />
           )}
@@ -271,7 +284,7 @@ export function HomePage() {
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 [&>section]:mt-0">
           {drivers.length > 0 && <ChampionshipCard drivers={drivers} />}
           {last && <LastRaceCard gp={last} results={lastResults} drivers={drivers} />}
-          {next && <WeekendCard gp={next} />}
+          {/* {next && <WeekendCard gp={next} />} */}
         </div>
         <HomeNews />
       </Block>
