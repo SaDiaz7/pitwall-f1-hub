@@ -36,6 +36,7 @@ import type { Driver, GrandPrix, Team } from "@/lib/types";
 import { TeamLogo } from "@/components/TeamLogo";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { ArcadeToday } from "@/components/ArcadeToday";
+import { FriendActivity } from "@/components/FriendActivity";
 
 const route = getRouteApi("/_privado/inicio");
 
@@ -299,7 +300,10 @@ export function HomePage() {
             <Rankings season={season} />
           </div>
         )}
+
+        {session && <FriendActivity />}
         <GpWallPreview next={next} last={last} />
+        
         <Link
           to="/colapinto"
           className="card-link flex items-center justify-between gap-4 rounded-2xl border border-[#74acdf]/60 bg-[#74acdf]/15 p-5"

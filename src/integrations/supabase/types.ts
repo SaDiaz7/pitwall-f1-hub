@@ -39,6 +39,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_reactions: {
+        Row: {
+          activity_key: string
+          created_at: string
+          emoji: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_key: string
+          created_at?: string
+          emoji: string
+          user_id: string
+        }
+        Update: {
+          activity_key?: string
+          created_at?: string
+          emoji?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admins: {
         Row: {
           user_id: string
@@ -1685,6 +1707,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activity_items: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actor: string
+          day: string
+          detail: Json
+          game: string
+          happened_at: string
+          item_key: string
+          kind: string
+        }[]
+      }
+      activity_react: {
+        Args: { p_emoji: string; p_key: string }
+        Returns: undefined
+      }
       admin_active_today: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2018,6 +2056,7 @@ export type Database = {
           result: string
         }[]
       }
+      friend_activity: { Args: Record<PropertyKey, never>; Returns: Json }
       game_challenge_friend: { Args: { p_friend: string }; Returns: string }
       game_challenge_respond: {
         Args: { p_accept: boolean; p_challenge: string }
