@@ -171,7 +171,7 @@ function buildMessage(type: string, rows: OutboxRow[]): Message | null {
     case "free_pack":
       return {
         title: "Tu sobre gratis ya está listo",
-        body: "5 cartas te esperan en PitWall. ¡Reclamalo antes de que termine el día!",
+        body: "3 cartas te esperan en PitWall. ¡Reclamalo antes de que termine el día!",
         url: "/inicio",
         tag: `free-pack-${text(payload["date"], "hoy")}`,
       };

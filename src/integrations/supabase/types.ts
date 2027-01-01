@@ -546,6 +546,28 @@ export type Database = {
         }
         Relationships: []
       }
+      bingo_styles: {
+        Row: {
+          season: number
+          style: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          season: number
+          style: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          season?: number
+          style?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       career_drivers: {
         Row: {
           birth_year: number | null
@@ -1988,6 +2010,11 @@ export type Database = {
       arcade_state: { Args: { p_game: string }; Returns: Json }
       arcade_status: { Args: Record<PropertyKey, never>; Returns: Json }
       award_trophies: { Args: { p_season: number }; Returns: number }
+      bingo_get_style: { Args: { p_season: number }; Returns: Json }
+      bingo_save_style: {
+        Args: { p_season: number; p_style: Json }
+        Returns: undefined
+      }
       bonus_points: { Args: { answers: Json; results: Json }; Returns: number }
       challenge_has_started: {
         Args: { p_date: string; p_game: string; p_user: string }

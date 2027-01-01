@@ -36,3 +36,6 @@ export function localDriverNumber(id: string): string | null {
   const file = DRIVER_FILES[id];
   return file ? `/logos/numbers/${SEASON}${file}numberwhite.png` : null;
 }
+
+
+export const DRIVER_PHOTO_IDS = Object.keys(DRIVER_FILES);

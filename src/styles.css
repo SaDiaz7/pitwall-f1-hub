@@ -669,3 +669,40 @@ main[data-game] :is(.max-w-xl, .max-w-2xl, .max-w-3xl, .max-w-5xl) {
     display: none;
   }
 }
+
+
+
+/* ---- styles del BingoPage ---- */
+/* ---- Bingo: cruz que se dibuja y líneas completas ---- */
+.bingo-cross {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: 0.85;
+  animation: bingo-draw 0.3s ease-out both;
+}
+.bingo-cross-2 {
+  animation-delay: 0.22s;
+}
+@keyframes bingo-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  10% { opacity: 0.85; }
+  to { stroke-dashoffset: 0; }
+}
+.bingo-win {
+  animation: bingo-glow 1.6s ease-in-out infinite;
+}
+@keyframes bingo-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 214 10 / 0.2); }
+  50% { box-shadow: 0 0 14px 3px rgb(255 214 10 / 0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bingo-cross,
+  .bingo-win {
+    animation: none;
+  }
+  .bingo-win {
+    box-shadow: 0 0 8px 2px rgb(255 214 10 / 0.8);
+  }
+}

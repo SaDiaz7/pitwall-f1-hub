@@ -105,7 +105,7 @@ export function FreePackCard() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-widest text-primary">Sobre gratis de hoy</p>
-          <h2 className="font-display text-2xl font-bold uppercase md:text-3xl">5 cartas te esperan</h2>
+          <h2 className="font-display text-2xl font-bold uppercase md:text-3xl">3 cartas te esperan</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Uno nuevo todos los días, sin jugar. Si ganás el juego diario, te tocan mejores cartas.
           </p>
